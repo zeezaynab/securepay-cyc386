@@ -277,6 +277,52 @@
           }
         ]
       }
+    },
+    "/api/v1/receipts": {
+      "post": {
+        "tags": [
+          "receipts"
+        ],
+        "summary": "Render Receipt",
+        "operationId": "render_receipt_api_v1_receipts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -316,6 +362,39 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ReceiptRequest": {
+        "properties": {
+          "memo": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Memo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "memo"
+        ],
+        "title": "ReceiptRequest"
+      },
+      "ReceiptResponse": {
+        "properties": {
+          "rendered": {
+            "type": "string",
+            "title": "Rendered"
+          },
+          "renderer_mode": {
+            "type": "string",
+            "title": "Renderer Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rendered",
+          "renderer_mode"
+        ],
+        "title": "ReceiptResponse"
       },
       "TransferCreate": {
         "properties": {

@@ -11,3 +11,9 @@ __pycache__/
 reports/raw/
 src/transfer-service/.venv/
 .venv/
+certs/
+receipt-renderer-vuln
+receipt-renderer-safe
+*.p12
+*.jks
+certs/

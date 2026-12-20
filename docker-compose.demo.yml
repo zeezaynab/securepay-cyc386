@@ -1,0 +1,12 @@
+# Demo overlay: flips the receipt-renderer to the VULNERABLE build for the
+# live Red/Blue Team exercise. Use ONLY during the demo, then remove it.
+#
+#   # vulnerable (Red Team can crash/leak it):
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build transfer-service
+#
+#   # restore the hardened default (Blue Team):
+#   docker compose up -d --build transfer-service
+services:
+  transfer-service:
+    environment:
+      RENDERER_MODE: vuln

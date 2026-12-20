@@ -302,6 +302,10 @@ def create_app(settings: Settings | None = None, redis_client=None, verifier=Non
                   request_id=request.state.request_id)
         return None
 
+    # receipt renderer: the web entry point for the binary-exploit demo
+    from .receipts import router as receipts_router
+    app.include_router(receipts_router)
+
     return app
 
 

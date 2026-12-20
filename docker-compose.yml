@@ -105,6 +105,8 @@ services:
       KAFKA_BOOTSTRAP: kafka:9092
       OIDC_ISSUER: http://localhost:8080/realms/securepay
       OIDC_JWKS_URL: http://keycloak:8080/realms/securepay/protocol/openid-connect/certs
+      # receipt-renderer: "safe" by default; set to "vuln" ONLY for the Red/Blue demo
+      RENDERER_MODE: ${RENDERER_MODE:-safe}
     read_only: true
     tmpfs:
       - /tmp:size=16m,noexec,nosuid

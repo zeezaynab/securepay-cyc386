@@ -1,0 +1,69 @@
+# TLS overlay  (run ./scripts/gen-tls-certs.sh first)
+# ===================================================
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# Redis TLS  -> tested logic, openssl-only. Should work as-is.
+# Kafka SSL  -> provided and wired, but NOT verified on this machine. Apply on a
+#               branch and test; if it misbehaves, the plain stack still demos.
+#               (The app clients already read KAFKA_SECURITY_PROTOCOL + SSL paths.)
+services:
+  redis:
+    command:
+      [
+        "redis-server",
+        "--port", "0",
+        "--tls-port", "6379",
+        "--tls-cert-file", "/certs/redis.crt",
+        "--tls-key-file", "/certs/redis.key",
+        "--tls-ca-cert-file", "/certs/ca.crt",
+        "--tls-auth-clients", "no",
+        "--user", "default", "off",
+        "--user", "securepay", "on", ">${REDIS_PASSWORD}", "~rl:*", "~revoked:*", "+@all", "-@dangerous",
+        "--appendonly", "yes"
+      ]
+    volumes:
+      - ./certs:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 6379 --tls --cacert /certs/ca.crt --user securepay --pass \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      retries: 10
+
+  transfer-service:
+    environment:
+      # verify the server cert against our CA
+      REDIS_URL: rediss://securepay:${REDIS_PASSWORD}@redis:6379/0?ssl_cert_reqs=required&ssl_ca_certs=/certs/ca.crt
+      KAFKA_SECURITY_PROTOCOL: SSL
+      KAFKA_SSL_CA: /certs/ca.crt
+    volumes:
+      - ./certs:/certs:ro
+
+  audit-consumer:
+    environment:
+      KAFKA_SECURITY_PROTOCOL: SSL
+      KAFKA_SSL_CA: /certs/ca.crt
+    volumes:
+      - ./certs:/certs:ro
+
+  # ---- Kafka SSL (UNTESTED HERE - see note above) ----
+  kafka:
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: SSL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: SSL://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,SSL:SSL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_SSL_KEYSTORE_LOCATION: /certs/kafka.keystore.jks
+      KAFKA_SSL_KEYSTORE_PASSWORD: ${CERT_PASS:-securepay-tls}
+      KAFKA_SSL_KEY_PASSWORD: ${CERT_PASS:-securepay-tls}
+      KAFKA_SSL_TRUSTSTORE_LOCATION: /certs/kafka.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_PASSWORD: ${CERT_PASS:-securepay-tls}
+      KAFKA_SSL_CLIENT_AUTH: none
+    volumes:
+      - ./certs:/certs:ro

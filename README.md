@@ -85,14 +85,40 @@ Full spec: `docs/openapi.json` (for P2's ZAP / API pentest). Log format: `docs/l
 | Containers: multi-stage, non-root UID 10001, read-only FS, `cap_drop: ALL`, `no-new-privileges`, ports bound to 127.0.0.1 | `docker/`, `docker-compose.yml` | CIS Docker 4.1, 5.3, 5.12, 5.25 |
 | Kafka: auto-topic-create off, idempotent producer `acks=all`, manual commit after audit write | `docker-compose.yml`, `events.py`, `consumer.py` | integrity |
 
+## Receipt renderer — web-based binary exploit (`src/receipt-renderer/`)
+
+One C source (`receipt.c`) compiles two ways: `receipt-renderer-vuln` (Red Team target)
+and `receipt-renderer-safe` (hardened). The memo from `POST /api/v1/receipts` is handed
+to the binary with an argument vector and **no shell**, so the only attack surface is the
+C memory handling (format string CWE-134 + stack overflow CWE-121).
+
+```bash
+cd src/receipt-renderer && make && make check   # build + show mitigations (vuln vs safe)
+python3 exploit/exploit.py                       # 3 attacks x 2 builds, side by side
+```
+
+`RENDERER_MODE` (env on transfer-service) selects which build the API calls: `safe` (default)
+or `vuln` (demo only). A crash of the vuln binary is logged as `renderer_crash` for P4's SIEM.
+Full write-up: `docs/secure-coding-and-binary-exploit.md`.
+
 ## Roadmap (P1)
 
 - [x] **Sun** repo, compose stack, Keycloak realm, transfer-service, audit-consumer, tests
-- [ ] **Mon** finish/polish API, hand `docs/openapi.json` to P2, `docs/logging-format.md` to P2/P4
-- [ ] **Tue** Kafka TLS + ACLs, Redis TLS; `receipt-renderer` (vulnerable + hardened builds); give P3 image names/ports/env
-- [ ] **Wed** distroless images pinned by digest, fix SonarQube/CodeQL/Trivy findings
+- [x] API polished; `docs/openapi.json` + `docs/logging-format.md` ready for P2/P4
+- [x] `receipt-renderer` (vulnerable + hardened builds), exploit script, API endpoint, tests
+- [x] Redis TLS overlay + cert-gen script (`docker-compose.tls.yml`, `scripts/gen-tls-certs.sh`)
+- [x] Secure-coding + binary-exploit report section (`docs/secure-coding-and-binary-exploit.md`)
+- [~] **Kafka SSL+ACL overlay** — wired in `docker-compose.tls.yml` but UNTESTED; verify on a branch
+- [ ] **Wed** pin base images by digest, fix SonarQube/CodeQL/Trivy findings (needs P3's pipeline)
 - [ ] **Thu** integration on Kubernetes with P3, demo rehearsal
-- [ ] **Fri** code freeze, secure-coding section of final report
+- [ ] **Fri** code freeze, fold the report section into the team's final report
+
+### Demo (Red/Blue)
+```bash
+# switch the API to the vulnerable renderer for the live demo, then restore:
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build transfer-service
+docker compose up -d --build transfer-service    # back to hardened default
+```
 
 ## Known dev-only shortcuts (fix or justify before demo)
 
