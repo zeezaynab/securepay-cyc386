@@ -1,0 +1,13 @@
+.env
+*.pem
+*.key
+*.jks
+*.p12
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.db
+reports/raw/
+src/transfer-service/.venv/
+.venv/
