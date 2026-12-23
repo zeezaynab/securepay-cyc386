@@ -1,11 +1,5 @@
 # TLS overlay  (run ./scripts/gen-tls-certs.sh first)
-# ===================================================
 #   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
-#
-# Redis TLS  -> tested logic, openssl-only. Should work as-is.
-# Kafka SSL  -> provided and wired, but NOT verified on this machine. Apply on a
-#               branch and test; if it misbehaves, the plain stack still demos.
-#               (The app clients already read KAFKA_SECURITY_PROTOCOL + SSL paths.)
 services:
   redis:
     command:
@@ -30,7 +24,6 @@ services:
 
   transfer-service:
     environment:
-      # verify the server cert against our CA
       REDIS_URL: rediss://securepay:${REDIS_PASSWORD}@redis:6379/0?ssl_cert_reqs=required&ssl_ca_certs=/certs/ca.crt
       KAFKA_SECURITY_PROTOCOL: SSL
       KAFKA_SSL_CA: /certs/ca.crt
@@ -44,7 +37,6 @@ services:
     volumes:
       - ./certs:/certs:ro
 
-  # ---- Kafka SSL (UNTESTED HERE - see note above) ----
   kafka:
     environment:
       KAFKA_NODE_ID: 1
@@ -59,11 +51,26 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      KAFKA_SSL_KEYSTORE_LOCATION: /certs/kafka.keystore.jks
-      KAFKA_SSL_KEYSTORE_PASSWORD: ${CERT_PASS:-securepay-tls}
-      KAFKA_SSL_KEY_PASSWORD: ${CERT_PASS:-securepay-tls}
-      KAFKA_SSL_TRUSTSTORE_LOCATION: /certs/kafka.truststore.jks
-      KAFKA_SSL_TRUSTSTORE_PASSWORD: ${CERT_PASS:-securepay-tls}
+      KAFKA_SSL_KEYSTORE_FILENAME: kafka.keystore.jks
+      KAFKA_SSL_KEYSTORE_CREDENTIALS: kafka_cred
+      KAFKA_SSL_KEY_CREDENTIALS: kafka_cred
+      KAFKA_SSL_TRUSTSTORE_FILENAME: kafka.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_CREDENTIALS: kafka_cred
       KAFKA_SSL_CLIENT_AUTH: none
+    volumes:
+      - ./certs:/etc/kafka/secrets:ro
+      - ./certs:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --command-config /certs/client.properties --list >/dev/null 2>&1"]
+      interval: 10s
+      retries: 18
+
+  kafka-init:
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092
+        --command-config /certs/client.properties --create --if-not-exists
+        --topic transfers.events --partitions 3 --replication-factor 1
     volumes:
       - ./certs:/certs:ro
