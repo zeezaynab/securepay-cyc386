@@ -1,0 +1,1399 @@
+{
+  "version": "2.4.0",
+  "summary": {
+    "title": "SecurePay Threat Model",
+    "owner": "Person 2 - Security Analyst",
+    "description": "STRIDE threat model of the SecurePay money-transfer platform (CYC386). Threats reference SRD requirement IDs (SR-*), abuse cases (AC-*) and MITRE ATT&CK techniques.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Person 2 (Security Analyst)"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "SecurePay - Main Request Data Flow",
+        "diagramType": "STRIDE",
+        "placeholder": "New STRIDE diagram description",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.4.0",
+        "cells": [
+          {
+            "shape": "trust-boundary-curve",
+            "attrs": {
+              "label": {
+                "text": "Internet boundary"
+              },
+              "line": {
+                "stroke": "#8c4a9e",
+                "strokeWidth": 2.5,
+                "strokeDasharray": "6 4",
+                "targetMarker": {
+                  "name": "block"
+                }
+              }
+            },
+            "width": 10,
+            "height": 10,
+            "zIndex": 1,
+            "id": "07ccaf04-cc75-427b-8d26-b2c42161e414",
+            "source": {
+              "x": 60,
+              "y": 60
+            },
+            "target": {
+              "x": 60,
+              "y": 520
+            },
+            "vertices": [],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Internet boundary",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "attrs": {
+              "label": {
+                "text": "Backend trust boundary"
+              },
+              "line": {
+                "stroke": "#8c4a9e",
+                "strokeWidth": 2.5,
+                "strokeDasharray": "6 4",
+                "targetMarker": {
+                  "name": "block"
+                }
+              }
+            },
+            "width": 10,
+            "height": 10,
+            "zIndex": 1,
+            "id": "43074257-73e6-4391-b709-aa6d5c7ee523",
+            "source": {
+              "x": 640,
+              "y": 40
+            },
+            "target": {
+              "x": 640,
+              "y": 620
+            },
+            "vertices": [],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Backend trust boundary",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "attrs": {
+              "label": {
+                "text": "Renderer process boundary"
+              },
+              "line": {
+                "stroke": "#8c4a9e",
+                "strokeWidth": 2.5,
+                "strokeDasharray": "6 4",
+                "targetMarker": {
+                  "name": "block"
+                }
+              }
+            },
+            "width": 10,
+            "height": 10,
+            "zIndex": 1,
+            "id": "996abc8e-bdf8-46c8-b4c3-25bebde9d47d",
+            "source": {
+              "x": 430,
+              "y": 300
+            },
+            "target": {
+              "x": 430,
+              "y": 560
+            },
+            "vertices": [],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Renderer process boundary",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 80,
+              "y": 120
+            },
+            "size": {
+              "width": 120,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Internet Client (user)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "id": "a0b5f44a-7aa3-4136-a197-c59d580e8373",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Internet Client (user)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "ad760810-398a-4f1c-a86f-bf49fb0ea819",
+                  "title": "Stolen access token used from attacker host",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "AC-1/AC-2. Token theft then reuse.",
+                  "mitigation": "Short 5-min token lifespan; logout revocation; TLS in transit (at ingress).",
+                  "modelType": "STRIDE",
+                  "number": 28,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 80,
+              "y": 360
+            },
+            "size": {
+              "width": 120,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Admin / Auditor"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "id": "ace09b26-5104-43dc-90c4-3ead04aac4ee",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Admin / Auditor",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": 300,
+              "y": 160
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "transfer-service (FastAPI)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "id": "dde76957-f9f4-48ab-9406-5c4fae8dfbce",
+            "data": {
+              "type": "tm.Process",
+              "name": "transfer-service (FastAPI)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "961e0404-858e-4d81-9094-fc17e633e2b9",
+                  "title": "Forged / tampered JWT accepted (alg=none, HS256 confusion, wrong aud/iss)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "AC-1/SR-AUTH-02,03. ATT&CK T1550.001 (Application Access Token). An attacker crafts a token to impersonate a user.",
+                  "mitigation": "RS256 pinned (ALLOWED_ALGS); iss/aud/exp/jti required; signature verified against Keycloak JWKS. Tests test_alg_none_rejected, test_bad_tokens_rejected.",
+                  "modelType": "STRIDE",
+                  "number": 1,
+                  "score": ""
+                },
+                {
+                  "id": "39c53f0a-e967-4613-9a65-790a0506adec",
+                  "title": "Replay of a token after logout",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "AC-2/SR-AUTH-04. ATT&CK T1550.004. A stolen token is reused after the user logs out.",
+                  "mitigation": "jti denylist in Redis checked on every request; revocation check fails CLOSED if Redis is down. Test test_logout_revokes_token.",
+                  "modelType": "STRIDE",
+                  "number": 2,
+                  "score": ""
+                },
+                {
+                  "id": "7a204e88-e0d4-4b05-a198-82656f6b93be",
+                  "title": "Normal user reaches admin routes (RBAC bypass)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "AC-4/SR-AUTHZ-01. ATT&CK T1068. A user without the admin role calls /admin/transfers.",
+                  "mitigation": "require_role('admin') enforced per route; authz_denied logged. Test test_admin_requires_role.",
+                  "modelType": "STRIDE",
+                  "number": 3,
+                  "score": ""
+                },
+                {
+                  "id": "b0f5a074-507d-4d5d-8ece-568e133ec6a8",
+                  "title": "BOLA: read another user's transfer by ID",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "AC-3/SR-AUTHZ-02. ATT&CK T1530. Object-level authorization bypass / enumeration.",
+                  "mitigation": "Ownership checked; uniform 404 regardless of existence; bola_attempt logged. Test test_bola_other_users_transfer_is_404.",
+                  "modelType": "STRIDE",
+                  "number": 4,
+                  "score": ""
+                },
+                {
+                  "id": "a099a96b-a2e6-4287-a038-7ecb417bd018",
+                  "title": "SQL injection via path/body/query",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "AC-5/SR-INPUT-02. ATT&CK T1190. Injection into the data store.",
+                  "mitigation": "SQLAlchemy ORM with bound parameters only; strict Pydantic schemas (extra=forbid). Tests test_sql_injection_in_path_is_harmless, test_invalid_transfer_rejected.",
+                  "modelType": "STRIDE",
+                  "number": 5,
+                  "score": ""
+                },
+                {
+                  "id": "a1ca500f-5a4f-4987-84e7-fa58e6ed7d5d",
+                  "title": "Mass assignment of server-controlled fields",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "SR-AUTHZ-03/API6:2023. Client sends status/from_account/balance in the body.",
+                  "mitigation": "Pydantic extra='forbid' rejects unknown fields.",
+                  "modelType": "STRIDE",
+                  "number": 6,
+                  "score": ""
+                },
+                {
+                  "id": "d3594e58-3f2d-40c3-af23-19c104feabd9",
+                  "title": "Request flooding / automation against the API or money endpoint",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "AC-8/SR-AVAIL-01,02. ATT&CK T1499. Volumetric abuse.",
+                  "mitigation": "Per-IP (fail-open) + per-user transfer (fail-closed) rate limits; 16 KiB body cap. Tests test_transfer_rate_limit, test_body_size_limit.",
+                  "modelType": "STRIDE",
+                  "number": 7,
+                  "score": ""
+                },
+                {
+                  "id": "210e6208-491d-4782-a673-d7b19807fbd1",
+                  "title": "Verbose errors / stack traces / server banner leak internals",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "SR-CONF-01. CWE-209. Error responses reveal framework/version or stack.",
+                  "mitigation": "Exception handlers return a generic body + request_id; uvicorn --no-server-header; security headers set. Test test_security_headers_and_no_leak.",
+                  "modelType": "STRIDE",
+                  "number": 8,
+                  "score": ""
+                },
+                {
+                  "id": "34d1c22d-82ac-43f0-adaf-7f2afbfc5d4f",
+                  "title": "User denies performing a transfer",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "SR-AUDIT. A user disputes an action with no evidence.",
+                  "mitigation": "Structured security logs + immutable Kafka audit trail with request_id correlation.",
+                  "modelType": "STRIDE",
+                  "number": 9,
+                  "score": ""
+                },
+                {
+                  "id": "2beae6f4-0065-48cd-af46-cc76f627da44",
+                  "title": "Unhandled error on control-char memo (Finding F-01)",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "SR-CONF-01. A memo containing a NUL/control char triggers an unhandled ValueError -> HTTP 500 instead of a clean 422. Confirmed in pentest.",
+                  "mitigation": "Validate/encode memo on the receipt path (reuse schemas.no_control_chars) and return 422. See docs/pentest F-01.",
+                  "modelType": "STRIDE",
+                  "number": 10,
+                  "score": ""
+                },
+                {
+                  "id": "9b74f01c-588b-4dda-adf0-8441e81ea005",
+                  "title": "Race condition: concurrent transfers create money (Finding F-02)",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "AC-6/SR-MONEY-02. CWE-362 lost update. ATT&CK T1565. CONFIRMED in pentest: sequential transfers conserve money but 5-6 concurrent transfers inflate sum(balance_cents) (e.g. +300c from 5x1.00). Root cause: _get_or_create_account does an UNLOCKED read, so the later SELECT...FOR UPDATE returns the same SQLAlchemy identity-mapped object WITHOUT refreshing; concurrent debits compute from a stale balance.",
+                  "mitigation": "Refresh under the lock (populate_existing()/db.refresh()) or debit atomically (UPDATE accounts SET balance_cents=balance_cents-:amt WHERE id=:id AND balance_cents>=:amt). Add a concurrent regression test against Postgres (the existing test uses SQLite, single-threaded).",
+                  "modelType": "STRIDE",
+                  "number": 11,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 300,
+              "y": 400
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "receipt-renderer (C)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "id": "bd390d8d-bb8d-443a-953a-1acfe29245ff",
+            "data": {
+              "type": "tm.Process",
+              "name": "receipt-renderer (C)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "55cea940-e460-4cbb-82b5-2761d2977ed9",
+                  "title": "Stack buffer overflow via over-long memo (CWE-121)",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "AC-7/SR-BIN-02. ATT&CK T1203. Vulnerable build only; the demo target.",
+                  "mitigation": "Hardened build is the default: bounded snprintf, stack canary, NX, PIE/ASLR, full RELRO, FORTIFY. 'vuln' build only in the Red/Blue demo overlay.",
+                  "modelType": "STRIDE",
+                  "number": 12,
+                  "score": ""
+                },
+                {
+                  "id": "57d10e31-405c-4923-b7a6-0165e1bef65a",
+                  "title": "Format-string memory leak (CWE-134)",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "AC-7. Vulnerable build leaks stack/pointers via %p.",
+                  "mitigation": "Hardened build passes the memo as a data argument, never as the format string. Default mode is safe.",
+                  "modelType": "STRIDE",
+                  "number": 13,
+                  "score": ""
+                },
+                {
+                  "id": "ef8aca55-983a-45df-b83c-09cba76f0a25",
+                  "title": "Control-flow hijack via return-address overwrite",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "AC-7. Crafted payload controls the saved return address (offset 88) in the vuln build.",
+                  "mitigation": "Mitigations as above; the production image ships only the hardened renderer.",
+                  "modelType": "STRIDE",
+                  "number": 14,
+                  "score": ""
+                },
+                {
+                  "id": "b743f874-3e1a-4ed1-b0e1-5c684e4a842f",
+                  "title": "Command injection through the memo",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "SR-BIN-01. CWE-78. If the renderer were called via a shell, memo could inject commands.",
+                  "mitigation": "subprocess.run([binary, memo]) with shell=False; argv form, no shell.",
+                  "modelType": "STRIDE",
+                  "number": 15,
+                  "score": ""
+                },
+                {
+                  "id": "9755f33c-e14f-4280-a0b5-d100acca0e27",
+                  "title": "Renderer crash takes down the API",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "SR-BIN-03. A crash of the child process could hang/kill the service.",
+                  "mitigation": "Child isolated; timeout=5s; crash caught -> HTTP 500 + renderer_crash event. Test test_vuln_crashes_on_overflow.",
+                  "modelType": "STRIDE",
+                  "number": 16,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 700,
+              "y": 120
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "Keycloak (OIDC)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "id": "e6768bf8-ef91-45ca-be19-60f660c194d1",
+            "data": {
+              "type": "tm.Process",
+              "name": "Keycloak (OIDC)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "4c29cda7-60a6-4694-a3e5-2267d6969364",
+                  "title": "Credential stuffing / brute force against login",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "SR-AUTH-05. ATT&CK T1110. Password guessing.",
+                  "mitigation": "Keycloak brute-force protection (failureFactor 5, lockout), strong password policy (12+ mixed, history).",
+                  "modelType": "STRIDE",
+                  "number": 17,
+                  "score": ""
+                },
+                {
+                  "id": "73dfa68c-411e-42d4-bb25-219499621fcc",
+                  "title": "Password (direct access) grant abused",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Elevation of privilege",
+                  "description": "OR-2/SR-AUTH-06. Dev realm enables directAccessGrants for get-token.sh; OAuth 2.1 drops it.",
+                  "mitigation": "Disable directAccessGrantsEnabled on the demo/prod build; use authorization-code + PKCE.",
+                  "modelType": "STRIDE",
+                  "number": 18,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 700,
+              "y": 540
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "audit-consumer"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "id": "d5642b3d-1717-4854-a0eb-54022f5c9f73",
+            "data": {
+              "type": "tm.Process",
+              "name": "audit-consumer",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "fdfa467a-76c8-4183-93a2-3477c13a8aba",
+                  "title": "Consumer crash halts the audit pipeline",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "SR-AUDIT-02. A single bad message stops auditing.",
+                  "mitigation": "Exceptions caught per-message; offset committed only after the audit record is written.",
+                  "modelType": "STRIDE",
+                  "number": 26,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 900,
+              "y": 160
+            },
+            "size": {
+              "width": 160,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Postgres (accounts, transfers)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "id": "3cfa2ed9-9177-4834-b90e-41de08353100",
+            "data": {
+              "type": "tm.Store",
+              "name": "Postgres (accounts, transfers)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "a66c7cff-0315-4661-b257-ea286566ca80",
+                  "title": "Account/transfer data read in transit (plaintext)",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "OR-1/SR-CONF-04. ATT&CK T1040. Backend traffic is plaintext on main.",
+                  "mitigation": "Enable TLS to Postgres (P3). Network is loopback-only in dev.",
+                  "modelType": "STRIDE",
+                  "number": 19,
+                  "score": ""
+                },
+                {
+                  "id": "8eb4435e-537b-4da7-ada8-1f9f703f3806",
+                  "title": "Direct DB write bypassing app constraints",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "SR-MONEY-01. Negative balance / over-spend written directly.",
+                  "mitigation": "DB CHECK constraints (balance>=0, amount>0), unique idempotency key; least-privilege DB user.",
+                  "modelType": "STRIDE",
+                  "number": 20,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 900,
+              "y": 280
+            },
+            "size": {
+              "width": 160,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Redis (rl:*, revoked:*)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "id": "a7c0d457-ee8f-4d1c-8b0d-44c4f55f1669",
+            "data": {
+              "type": "tm.Store",
+              "name": "Redis (rl:*, revoked:*)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "85adc688-8eb1-488c-8a6f-7f0219de2982",
+                  "title": "Revocation denylist bypass to reuse revoked tokens",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "SR-AUTH-04. Attacker flushes/blocks Redis to defeat logout.",
+                  "mitigation": "Verification fails closed when Redis is unreachable; Redis ACL restricts the app user to rl:*/revoked:* and drops @dangerous.",
+                  "modelType": "STRIDE",
+                  "number": 21,
+                  "score": ""
+                },
+                {
+                  "id": "763e0ac2-86c9-4da6-9c39-7e0c84d08446",
+                  "title": "Rate-limit counter store unavailable",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "SR-AVAIL-01. Limiter store down.",
+                  "mitigation": "Money endpoints fail closed; global IP limiter fails open to preserve availability.",
+                  "modelType": "STRIDE",
+                  "number": 22,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 700,
+              "y": 380
+            },
+            "size": {
+              "width": 160,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Kafka transfers.events"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "id": "0d38c075-c2ab-4703-abfb-f4d4c0838ff5",
+            "data": {
+              "type": "tm.Store",
+              "name": "Kafka transfers.events",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "38990fe7-75ca-4eae-8f8c-b9fb47baf041",
+                  "title": "Poisoned/forged event corrupts the audit trail",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "SR-AUDIT-02. ATT&CK T1565. Malformed event injected on the topic.",
+                  "mitigation": "Consumer validates event shape; bad events logged as audit_invalid_event without crashing; manual commit after write.",
+                  "modelType": "STRIDE",
+                  "number": 23,
+                  "score": ""
+                },
+                {
+                  "id": "934e4442-161f-462c-8df4-0e1dc0a0c902",
+                  "title": "Events readable in transit (plaintext Kafka)",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "OR-1/SR-CONF-04. Kafka is plaintext on main; SSL overlay pending.",
+                  "mitigation": "Finish Kafka SSL (internal plaintext listener for inter-broker, SSL for app clients) \u2014 handover Option A.",
+                  "modelType": "STRIDE",
+                  "number": 24,
+                  "score": ""
+                },
+                {
+                  "id": "2119f07e-321f-45a3-8684-ba2b05590227",
+                  "title": "Unauthorized producer/consumer on the topic",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "SR-AUDIT. No broker authentication on main.",
+                  "mitigation": "Add SASL/mTLS + ACLs with the SSL overlay (P1+P3).",
+                  "modelType": "STRIDE",
+                  "number": 25,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 940,
+              "y": 540
+            },
+            "size": {
+              "width": 160,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Audit log (JSON)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "id": "50199901-b2cb-4dbb-a828-a47a1cec5dfa",
+            "data": {
+              "type": "tm.Store",
+              "name": "Audit log (JSON)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "8e9f233a-04fa-4ac3-ab43-bd7b920bd715",
+                  "title": "Log tampering / forging via injected control chars",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "SR-INPUT-03. CWE-117. Newlines/control chars forge log lines.",
+                  "mitigation": "Control chars rejected in memo; JSON-encoded structured logging (ensure_ascii).",
+                  "modelType": "STRIDE",
+                  "number": 27,
+                  "score": ""
+                }
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "HTTPS + Bearer JWT"
+                  }
+                }
+              }
+            ],
+            "id": "a9652d56-6a16-41a5-a5e4-955024a89a88",
+            "source": {
+              "cell": "a0b5f44a-7aa3-4136-a197-c59d580e8373"
+            },
+            "target": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTPS + Bearer JWT",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "HTTPS (admin)"
+                  }
+                }
+              }
+            ],
+            "id": "a884e3ad-ccb2-40a1-ad4e-a3b81404525a",
+            "source": {
+              "cell": "ace09b26-5104-43dc-90c4-3ead04aac4ee"
+            },
+            "target": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "vertices": [
+              {
+                "x": 240,
+                "y": 360
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTPS (admin)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "OIDC token request (OAuth2)"
+                  }
+                }
+              }
+            ],
+            "id": "5e3ec78e-eb9c-44d8-b062-8d30e8f0ec68",
+            "source": {
+              "cell": "a0b5f44a-7aa3-4136-a197-c59d580e8373"
+            },
+            "target": {
+              "cell": "e6768bf8-ef91-45ca-be19-60f660c194d1"
+            },
+            "vertices": [
+              {
+                "x": 200,
+                "y": 60
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "OIDC token request (OAuth2)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "JWKS fetch (verify)"
+                  }
+                }
+              }
+            ],
+            "id": "6379b51c-6be2-42ee-93db-86179ad0d9bb",
+            "source": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "target": {
+              "cell": "e6768bf8-ef91-45ca-be19-60f660c194d1"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "JWKS fetch (verify)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "SQL (ORM, bound params)"
+                  }
+                }
+              }
+            ],
+            "id": "72bfda06-0116-4fdc-bc08-8bfdede1dc1c",
+            "source": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "target": {
+              "cell": "3cfa2ed9-9177-4834-b90e-41de08353100"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "SQL (ORM, bound params)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQL",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "rate limit / revocation"
+                  }
+                }
+              }
+            ],
+            "id": "eed1b916-aff5-4270-96c5-6092620ce01a",
+            "source": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "target": {
+              "cell": "a7c0d457-ee8f-4d1c-8b0d-44c4f55f1669"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "rate limit / revocation",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Redis",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "argv: memo (no shell)"
+                  }
+                }
+              }
+            ],
+            "id": "79eca057-983b-4c6b-825f-795c28491940",
+            "source": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "target": {
+              "cell": "bd390d8d-bb8d-443a-953a-1acfe29245ff"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "argv: memo (no shell)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "argv",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "publish transfer.created"
+                  }
+                }
+              }
+            ],
+            "id": "d9500134-fc16-4c24-8da5-fcee749b20be",
+            "source": {
+              "cell": "dde76957-f9f4-48ab-9406-5c4fae8dfbce"
+            },
+            "target": {
+              "cell": "0d38c075-c2ab-4703-abfb-f4d4c0838ff5"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "publish transfer.created",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Kafka",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "consume events"
+                  }
+                }
+              }
+            ],
+            "id": "a6a495ce-4022-42b9-a50f-d8632cea63ed",
+            "source": {
+              "cell": "0d38c075-c2ab-4703-abfb-f4d4c0838ff5"
+            },
+            "target": {
+              "cell": "d5642b3d-1717-4854-a0eb-54022f5c9f73"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "consume events",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Kafka",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block",
+                  "width": 10,
+                  "height": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "labels": [
+              {
+                "position": {
+                  "distance": 0.5
+                },
+                "attrs": {
+                  "text": {
+                    "text": "append audit record"
+                  }
+                }
+              }
+            ],
+            "id": "29bd3303-3e33-4ed5-8443-c1ae0056d2be",
+            "source": {
+              "cell": "d5642b3d-1717-4854-a0eb-54022f5c9f73"
+            },
+            "target": {
+              "cell": "50199901-b2cb-4dbb-a828-a47a1cec5dfa"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "append audit record",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "stdout/JSON",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "CYC386 team",
+    "threatTop": 28
+  }
+}

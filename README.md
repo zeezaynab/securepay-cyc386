@@ -64,6 +64,20 @@ pytest -q          # 30 tests: JWT attacks, BOLA, RBAC, validation, double-spend
 
 Full spec: `docs/openapi.json` (for P2's ZAP / API pentest). Log format: `docs/logging-format.md` (for P2 + P4).
 
+## Person 2 — Security Analyst deliverables
+
+| Deliverable | Location | Tool |
+|---|---|---|
+| Security Requirements Document | `docs/srd.md` | ASVS / API Top 10 / NIST CSF |
+| Threat model (STRIDE) | `docs/threat-model.md` + `docs/threat-model/securepay.json` | **OWASP Threat Dragon v2** (schema-validated) |
+| MITRE ATT&CK mapping | `docs/attack-mapping.md` | ATT&CK Enterprise |
+| API pentest | `docs/pentest/pentest-report.md` + `docs/pentest/zap/` | **OWASP ZAP** (baseline + OpenAPI scan) |
+| Red Team attack suite | `src/red-team/` | custom, maps AC→ATT&CK |
+| ML anomaly detection | `src/anomaly-detection/` | **scikit-learn IsolationForest** |
+
+**Confirmed findings (P2):** **F-02** concurrent transfers create money (race, CWE-362, High);
+**F-01** control-char memo → unhandled 500 (Low). Both documented in the pentest report.
+
 ## Security controls implemented (P1)
 
 | Control | Where | Maps to |

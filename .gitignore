@@ -12,6 +12,8 @@ reports/raw/
 src/transfer-service/.venv/
 .venv/
 certs/
+*.token
+docs/pentest/zap/.token
 receipt-renderer-vuln
 receipt-renderer-safe
 *.p12

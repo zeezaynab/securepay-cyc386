@@ -1,0 +1,26 @@
+{
+  "samples": 234,
+  "normal": 188,
+  "anomalous": 46,
+  "contamination": 0.197,
+  "precision": 0.565,
+  "recall": 0.565,
+  "f1": 0.565,
+  "roc_auc": 0.881,
+  "confusion_matrix": {
+    "tn": 168,
+    "fp": 20,
+    "fn": 20,
+    "tp": 26
+  },
+  "features": [
+    "status",
+    "latency_ms",
+    "bytes_in",
+    "ua_len",
+    "authenticated",
+    "method",
+    "path_class"
+  ],
+  "model": "sklearn IsolationForest (n_estimators=200)"
+}
