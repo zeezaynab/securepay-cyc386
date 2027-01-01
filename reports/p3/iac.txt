@@ -7,445 +7,101 @@ $ terraform -chdir=iac init -input=false
 Initializing the backend...
 
 Initializing provider plugins...
-- Finding hashicorp/kubernetes versions matching "2.38.0"...
-- Finding hashicorp/vault versions matching "5.7.0"...
-- Finding hashicorp/random versions matching "3.7.2"...
-- Finding hashicorp/tls versions matching "4.1.0"...
-- Installing hashicorp/vault v5.7.0...
-- Installed hashicorp/vault v5.7.0 (signed by HashiCorp)
-- Installing hashicorp/random v3.7.2...
-- Installed hashicorp/random v3.7.2 (signed by HashiCorp)
-- Installing hashicorp/tls v4.1.0...
-- Installed hashicorp/tls v4.1.0 (signed by HashiCorp)
-- Installing hashicorp/kubernetes v2.38.0...
-- Installed hashicorp/kubernetes v2.38.0 (signed by HashiCorp)
-
-Terraform has created a lock file .terraform.lock.hcl to record the provider
-selections it made above. Include this file in your version control repository
-so that Terraform can guarantee to make the same selections by default when
-you run "terraform init" in the future.
+- Reusing version 4.1.0 of hashicorp/tls from the dependency lock file
+- Reusing version 2.38.0 of hashicorp/kubernetes from the dependency lock file
+- Reusing version 5.7.0 of hashicorp/vault from the dependency lock file
+- Reusing version 3.7.2 of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/tls v4.1.0
+- Using previously-installed hashicorp/kubernetes v2.38.0
+- Using previously-installed hashicorp/vault v5.7.0
+- Using previously-installed hashicorp/random v3.7.2
 
 Terraform has been successfully initialized!
 $ terraform -chdir=iac validate
 Success! The configuration is valid.
 
 $ terraform -chdir=iac plan -input=false -out=tfplan
+random_password.app["KC_BOOTSTRAP_ADMIN_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["POSTGRES_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["REDIS_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["GRAFANA_ADMIN_PASSWORD"]: Refreshing state... [id=none]
+tls_private_key.server["redis"]: Refreshing state... [id=1d587e573032658a86d17164e27aaadc606619f3]
+kubernetes_namespace_v1.this["securepay"]: Refreshing state... [id=securepay]
+tls_private_key.server["kafka"]: Refreshing state... [id=7e028591221a485d066dd11c8e5bfcbde2ae5a00]
+tls_private_key.server["postgres"]: Refreshing state... [id=43abfd5f7f5d927a3c82648019401fb60a75c3be]
+kubernetes_namespace_v1.this["monitoring"]: Refreshing state... [id=monitoring]
+tls_private_key.ca: Refreshing state... [id=114e5561b5af9737065f5cf2a43321c536f0e09a]
+vault_policy.auditor: Refreshing state... [id=securepay-auditor]
+vault_mount.transit: Refreshing state... [id=transit]
+vault_mount.database: Refreshing state... [id=database]
+vault_audit.stdout: Refreshing state... [id=file]
+vault_mount.kv: Refreshing state... [id=securepay]
+tls_cert_request.server["postgres"]: Refreshing state... [id=7e633c933263e6ba3a7af958eaef7743530012de]
+tls_cert_request.server["kafka"]: Refreshing state... [id=2679f1742219df1ad64c5f16d3d1f7984e07f25c]
+tls_cert_request.server["redis"]: Refreshing state... [id=5fe7c058f0967e83903b1e9e677191c261d70d3c]
+tls_self_signed_cert.ca: Refreshing state... [id=37263721200808012070535963627740670285]
+vault_transit_secret_backend_key.app: Refreshing state... [id=transit/keys/securepay]
+vault_database_secret_backend_connection.postgres: Refreshing state... [id=database/config/securepay]
+vault_kv_secret_v2.app: Refreshing state... [id=securepay/data/app]
+kubernetes_config_map_v1.ca: Refreshing state... [id=securepay/securepay-ca]
+kubernetes_secret_v1.grafana: Refreshing state... [id=monitoring/grafana-admin]
+tls_locally_signed_cert.server["kafka"]: Refreshing state... [id=313684000879721024889386352946248014650]
+kubernetes_secret_v1.app: Refreshing state... [id=securepay/securepay-secrets]
+tls_locally_signed_cert.server["postgres"]: Refreshing state... [id=313334808719190083326124943427388503866]
+tls_locally_signed_cert.server["redis"]: Refreshing state... [id=226579846084168702884271659746452319223]
+vault_database_secret_backend_role.readonly: Refreshing state... [id=database/roles/securepay-readonly]
+kubernetes_secret_v1.tls["postgres"]: Refreshing state... [id=securepay/postgres-tls]
+kubernetes_secret_v1.tls["kafka"]: Refreshing state... [id=securepay/kafka-tls]
+kubernetes_secret_v1.tls["redis"]: Refreshing state... [id=securepay/redis-tls]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # vault_database_secret_backend_connection.postgres has been deleted
+  - resource "vault_database_secret_backend_connection" "postgres" {
+        id                = "database/config/securepay"
+      - name              = "securepay" -> null
+        # (4 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # vault_mount.database has been deleted
+  - resource "vault_mount" "database" {
+        id                           = "database"
+      - path                         = "database" -> null
+        # (13 unchanged attributes hidden)
+    }
+
+  # vault_mount.kv has been deleted
+  - resource "vault_mount" "kv" {
+        id                           = "securepay"
+      - path                         = "securepay" -> null
+        # (14 unchanged attributes hidden)
+    }
+
+  # vault_mount.transit has been deleted
+  - resource "vault_mount" "transit" {
+        id                           = "transit"
+      - path                         = "transit" -> null
+        # (13 unchanged attributes hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+─────────────────────────────────────────────────────────────────────────────
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
   + create
+  ~ update in-place
 
 Terraform will perform the following actions:
-
-  # kubernetes_config_map_v1.ca will be created
-  + resource "kubernetes_config_map_v1" "ca" {
-      + data = (known after apply)
-      + id   = (known after apply)
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "securepay-ca"
-          + namespace        = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_namespace_v1.this["monitoring"] will be created
-  + resource "kubernetes_namespace_v1" "this" {
-      + id                               = (known after apply)
-      + wait_for_default_service_account = false
-
-      + metadata {
-          + generation       = (known after apply)
-          + labels           = {
-              + "pod-security.kubernetes.io/audit"   = "restricted"
-              + "pod-security.kubernetes.io/enforce" = "restricted"
-              + "pod-security.kubernetes.io/warn"    = "restricted"
-            }
-          + name             = "monitoring"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_namespace_v1.this["securepay"] will be created
-  + resource "kubernetes_namespace_v1" "this" {
-      + id                               = (known after apply)
-      + wait_for_default_service_account = false
-
-      + metadata {
-          + generation       = (known after apply)
-          + labels           = {
-              + "pod-security.kubernetes.io/audit"   = "restricted"
-              + "pod-security.kubernetes.io/enforce" = "restricted"
-              + "pod-security.kubernetes.io/warn"    = "restricted"
-            }
-          + name             = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_secret_v1.app will be created
-  + resource "kubernetes_secret_v1" "app" {
-      + binary_data_wo                 = (write-only attribute)
-      + data                           = (sensitive value)
-      + data_wo                        = (write-only attribute)
-      + id                             = (known after apply)
-      + type                           = "Opaque"
-      + wait_for_service_account_token = true
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "securepay-secrets"
-          + namespace        = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_secret_v1.grafana will be created
-  + resource "kubernetes_secret_v1" "grafana" {
-      + binary_data_wo                 = (write-only attribute)
-      + data                           = (sensitive value)
-      + data_wo                        = (write-only attribute)
-      + id                             = (known after apply)
-      + type                           = "Opaque"
-      + wait_for_service_account_token = true
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "grafana-admin"
-          + namespace        = "monitoring"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_secret_v1.tls["kafka"] will be created
-  + resource "kubernetes_secret_v1" "tls" {
-      + binary_data_wo                 = (write-only attribute)
-      + data                           = (sensitive value)
-      + data_wo                        = (write-only attribute)
-      + id                             = (known after apply)
-      + type                           = "Opaque"
-      + wait_for_service_account_token = true
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "kafka-tls"
-          + namespace        = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_secret_v1.tls["postgres"] will be created
-  + resource "kubernetes_secret_v1" "tls" {
-      + binary_data_wo                 = (write-only attribute)
-      + data                           = (sensitive value)
-      + data_wo                        = (write-only attribute)
-      + id                             = (known after apply)
-      + type                           = "Opaque"
-      + wait_for_service_account_token = true
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "postgres-tls"
-          + namespace        = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # kubernetes_secret_v1.tls["redis"] will be created
-  + resource "kubernetes_secret_v1" "tls" {
-      + binary_data_wo                 = (write-only attribute)
-      + data                           = (sensitive value)
-      + data_wo                        = (write-only attribute)
-      + id                             = (known after apply)
-      + type                           = "Opaque"
-      + wait_for_service_account_token = true
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "redis-tls"
-          + namespace        = "securepay"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-  # random_password.app["GRAFANA_ADMIN_PASSWORD"] will be created
-  + resource "random_password" "app" {
-      + bcrypt_hash = (sensitive value)
-      + id          = (known after apply)
-      + length      = 32
-      + lower       = true
-      + min_lower   = 0
-      + min_numeric = 0
-      + min_special = 0
-      + min_upper   = 0
-      + number      = true
-      + numeric     = true
-      + result      = (sensitive value)
-      + special     = false
-      + upper       = true
-    }
-
-  # random_password.app["KC_BOOTSTRAP_ADMIN_PASSWORD"] will be created
-  + resource "random_password" "app" {
-      + bcrypt_hash = (sensitive value)
-      + id          = (known after apply)
-      + length      = 32
-      + lower       = true
-      + min_lower   = 0
-      + min_numeric = 0
-      + min_special = 0
-      + min_upper   = 0
-      + number      = true
-      + numeric     = true
-      + result      = (sensitive value)
-      + special     = false
-      + upper       = true
-    }
-
-  # random_password.app["POSTGRES_PASSWORD"] will be created
-  + resource "random_password" "app" {
-      + bcrypt_hash = (sensitive value)
-      + id          = (known after apply)
-      + length      = 32
-      + lower       = true
-      + min_lower   = 0
-      + min_numeric = 0
-      + min_special = 0
-      + min_upper   = 0
-      + number      = true
-      + numeric     = true
-      + result      = (sensitive value)
-      + special     = false
-      + upper       = true
-    }
-
-  # random_password.app["REDIS_PASSWORD"] will be created
-  + resource "random_password" "app" {
-      + bcrypt_hash = (sensitive value)
-      + id          = (known after apply)
-      + length      = 32
-      + lower       = true
-      + min_lower   = 0
-      + min_numeric = 0
-      + min_special = 0
-      + min_upper   = 0
-      + number      = true
-      + numeric     = true
-      + result      = (sensitive value)
-      + special     = false
-      + upper       = true
-    }
-
-  # tls_cert_request.server["kafka"] will be created
-  + resource "tls_cert_request" "server" {
-      + cert_request_pem = (known after apply)
-      + dns_names        = [
-          + "kafka",
-          + "kafka.securepay.svc",
-          + "localhost",
-        ]
-      + id               = (known after apply)
-      + key_algorithm    = (known after apply)
-      + private_key_pem  = (sensitive value)
-
-      + subject {
-          + common_name = "kafka"
-        }
-    }
-
-  # tls_cert_request.server["postgres"] will be created
-  + resource "tls_cert_request" "server" {
-      + cert_request_pem = (known after apply)
-      + dns_names        = [
-          + "postgres",
-          + "postgres.securepay.svc",
-          + "localhost",
-        ]
-      + id               = (known after apply)
-      + key_algorithm    = (known after apply)
-      + private_key_pem  = (sensitive value)
-
-      + subject {
-          + common_name = "postgres"
-        }
-    }
-
-  # tls_cert_request.server["redis"] will be created
-  + resource "tls_cert_request" "server" {
-      + cert_request_pem = (known after apply)
-      + dns_names        = [
-          + "redis",
-          + "redis.securepay.svc",
-          + "localhost",
-        ]
-      + id               = (known after apply)
-      + key_algorithm    = (known after apply)
-      + private_key_pem  = (sensitive value)
-
-      + subject {
-          + common_name = "redis"
-        }
-    }
-
-  # tls_locally_signed_cert.server["kafka"] will be created
-  + resource "tls_locally_signed_cert" "server" {
-      + allowed_uses          = [
-          + "digital_signature",
-          + "key_encipherment",
-          + "server_auth",
-        ]
-      + ca_cert_pem           = (known after apply)
-      + ca_key_algorithm      = (known after apply)
-      + ca_private_key_pem    = (sensitive value)
-      + cert_pem              = (known after apply)
-      + cert_request_pem      = (known after apply)
-      + early_renewal_hours   = 720
-      + id                    = (known after apply)
-      + is_ca_certificate     = false
-      + ready_for_renewal     = false
-      + set_subject_key_id    = false
-      + validity_end_time     = (known after apply)
-      + validity_period_hours = 2160
-      + validity_start_time   = (known after apply)
-    }
-
-  # tls_locally_signed_cert.server["postgres"] will be created
-  + resource "tls_locally_signed_cert" "server" {
-      + allowed_uses          = [
-          + "digital_signature",
-          + "key_encipherment",
-          + "server_auth",
-        ]
-      + ca_cert_pem           = (known after apply)
-      + ca_key_algorithm      = (known after apply)
-      + ca_private_key_pem    = (sensitive value)
-      + cert_pem              = (known after apply)
-      + cert_request_pem      = (known after apply)
-      + early_renewal_hours   = 720
-      + id                    = (known after apply)
-      + is_ca_certificate     = false
-      + ready_for_renewal     = false
-      + set_subject_key_id    = false
-      + validity_end_time     = (known after apply)
-      + validity_period_hours = 2160
-      + validity_start_time   = (known after apply)
-    }
-
-  # tls_locally_signed_cert.server["redis"] will be created
-  + resource "tls_locally_signed_cert" "server" {
-      + allowed_uses          = [
-          + "digital_signature",
-          + "key_encipherment",
-          + "server_auth",
-        ]
-      + ca_cert_pem           = (known after apply)
-      + ca_key_algorithm      = (known after apply)
-      + ca_private_key_pem    = (sensitive value)
-      + cert_pem              = (known after apply)
-      + cert_request_pem      = (known after apply)
-      + early_renewal_hours   = 720
-      + id                    = (known after apply)
-      + is_ca_certificate     = false
-      + ready_for_renewal     = false
-      + set_subject_key_id    = false
-      + validity_end_time     = (known after apply)
-      + validity_period_hours = 2160
-      + validity_start_time   = (known after apply)
-    }
-
-  # tls_private_key.ca will be created
-  + resource "tls_private_key" "ca" {
-      + algorithm                     = "RSA"
-      + ecdsa_curve                   = "P224"
-      + id                            = (known after apply)
-      + private_key_openssh           = (sensitive value)
-      + private_key_pem               = (sensitive value)
-      + private_key_pem_pkcs8         = (sensitive value)
-      + public_key_fingerprint_md5    = (known after apply)
-      + public_key_fingerprint_sha256 = (known after apply)
-      + public_key_openssh            = (known after apply)
-      + public_key_pem                = (known after apply)
-      + rsa_bits                      = 4096
-    }
-
-  # tls_private_key.server["kafka"] will be created
-  + resource "tls_private_key" "server" {
-      + algorithm                     = "RSA"
-      + ecdsa_curve                   = "P224"
-      + id                            = (known after apply)
-      + private_key_openssh           = (sensitive value)
-      + private_key_pem               = (sensitive value)
-      + private_key_pem_pkcs8         = (sensitive value)
-      + public_key_fingerprint_md5    = (known after apply)
-      + public_key_fingerprint_sha256 = (known after apply)
-      + public_key_openssh            = (known after apply)
-      + public_key_pem                = (known after apply)
-      + rsa_bits                      = 2048
-    }
-
-  # tls_private_key.server["postgres"] will be created
-  + resource "tls_private_key" "server" {
-      + algorithm                     = "RSA"
-      + ecdsa_curve                   = "P224"
-      + id                            = (known after apply)
-      + private_key_openssh           = (sensitive value)
-      + private_key_pem               = (sensitive value)
-      + private_key_pem_pkcs8         = (sensitive value)
-      + public_key_fingerprint_md5    = (known after apply)
-      + public_key_fingerprint_sha256 = (known after apply)
-      + public_key_openssh            = (known after apply)
-      + public_key_pem                = (known after apply)
-      + rsa_bits                      = 2048
-    }
-
-  # tls_private_key.server["redis"] will be created
-  + resource "tls_private_key" "server" {
-      + algorithm                     = "RSA"
-      + ecdsa_curve                   = "P224"
-      + id                            = (known after apply)
-      + private_key_openssh           = (sensitive value)
-      + private_key_pem               = (sensitive value)
-      + private_key_pem_pkcs8         = (sensitive value)
-      + public_key_fingerprint_md5    = (known after apply)
-      + public_key_fingerprint_sha256 = (known after apply)
-      + public_key_openssh            = (known after apply)
-      + public_key_pem                = (known after apply)
-      + rsa_bits                      = 2048
-    }
-
-  # tls_self_signed_cert.ca will be created
-  + resource "tls_self_signed_cert" "ca" {
-      + allowed_uses          = [
-          + "cert_signing",
-          + "crl_signing",
-          + "digital_signature",
-        ]
-      + cert_pem              = (known after apply)
-      + early_renewal_hours   = 0
-      + id                    = (known after apply)
-      + is_ca_certificate     = true
-      + key_algorithm         = (known after apply)
-      + private_key_pem       = (sensitive value)
-      + ready_for_renewal     = false
-      + set_authority_key_id  = false
-      + set_subject_key_id    = false
-      + validity_end_time     = (known after apply)
-      + validity_period_hours = 8760
-      + validity_start_time   = (known after apply)
-
-      + subject {
-          + common_name = "SecurePay Internal CA"
-        }
-    }
 
   # vault_audit.stdout will be created
   + resource "vault_audit" "stdout" {
@@ -557,10 +213,10 @@ Terraform will perform the following actions:
       + type                         = "transit"
     }
 
-  # vault_policy.auditor will be created
-  + resource "vault_policy" "auditor" {
-      + id     = (known after apply)
-      + name   = "securepay-auditor"
+  # vault_policy.auditor will be updated in-place
+  ~ resource "vault_policy" "auditor" {
+        id     = "securepay-auditor"
+        name   = "securepay-auditor"
       + policy = <<-EOT
             # may only ask for a short-lived read-only database user
             path "database/creds/securepay-readonly" {
@@ -593,90 +249,28 @@ Terraform will perform the following actions:
       + type                   = "aes256-gcm96"
     }
 
-Plan: 32 to add, 0 to change, 0 to destroy.
-
-Changes to Outputs:
-  + namespaces       = [
-      + "monitoring",
-      + "securepay",
-    ]
-  + tls_certificates = {
-      + kafka    = (known after apply)
-      + postgres = (known after apply)
-      + redis    = (known after apply)
-    }
-  + vault_paths      = {
-      + dynamic_db_user = "database/creds/securepay-readonly"
-      + encryption_key  = "transit/keys/securepay"
-      + static_secrets  = "securepay/app"
-    }
+Plan: 8 to add, 1 to change, 0 to destroy.
 $ terraform -chdir=iac apply -input=false tfplan
-tls_private_key.server["postgres"]: Creating...
-tls_private_key.server["redis"]: Creating...
 vault_audit.stdout: Creating...
 vault_mount.transit: Creating...
-tls_private_key.server["kafka"]: Creating...
-tls_private_key.ca: Creating...
-random_password.app["POSTGRES_PASSWORD"]: Creating...
-random_password.app["KC_BOOTSTRAP_ADMIN_PASSWORD"]: Creating...
-random_password.app["GRAFANA_ADMIN_PASSWORD"]: Creating...
-random_password.app["REDIS_PASSWORD"]: Creating...
-vault_audit.stdout: Creation complete after 0s [id=file]
 vault_mount.database: Creating...
-random_password.app["KC_BOOTSTRAP_ADMIN_PASSWORD"]: Creation complete after 0s [id=none]
-random_password.app["POSTGRES_PASSWORD"]: Creation complete after 0s [id=none]
-random_password.app["GRAFANA_ADMIN_PASSWORD"]: Creation complete after 0s [id=none]
+vault_policy.auditor: Modifying... [id=securepay-auditor]
 vault_mount.kv: Creating...
-random_password.app["REDIS_PASSWORD"]: Creation complete after 0s [id=none]
-vault_policy.auditor: Creating...
-kubernetes_namespace_v1.this["securepay"]: Creating...
-kubernetes_namespace_v1.this["monitoring"]: Creating...
-vault_policy.auditor: Creation complete after 0s [id=securepay-auditor]
-kubernetes_namespace_v1.this["monitoring"]: Creation complete after 1s [id=monitoring]
-kubernetes_namespace_v1.this["securepay"]: Creation complete after 1s [id=securepay]
-tls_private_key.server["kafka"]: Creation complete after 1s [id=7e028591221a485d066dd11c8e5bfcbde2ae5a00]
-tls_private_key.server["redis"]: Creation complete after 1s [id=1d587e573032658a86d17164e27aaadc606619f3]
-tls_private_key.server["postgres"]: Creation complete after 1s [id=43abfd5f7f5d927a3c82648019401fb60a75c3be]
-tls_cert_request.server["kafka"]: Creating...
-tls_cert_request.server["redis"]: Creating...
-tls_cert_request.server["postgres"]: Creating...
-tls_cert_request.server["redis"]: Creation complete after 0s [id=5fe7c058f0967e83903b1e9e677191c261d70d3c]
-tls_cert_request.server["kafka"]: Creation complete after 0s [id=2679f1742219df1ad64c5f16d3d1f7984e07f25c]
-tls_cert_request.server["postgres"]: Creation complete after 0s [id=7e633c933263e6ba3a7af958eaef7743530012de]
-vault_mount.transit: Creation complete after 1s [id=transit]
-vault_mount.database: Creation complete after 1s [id=database]
-vault_mount.kv: Creation complete after 1s [id=securepay]
-vault_transit_secret_backend_key.app: Creating...
+vault_audit.stdout: Creation complete after 0s [id=file]
+vault_policy.auditor: Modifications complete after 0s [id=securepay-auditor]
+vault_mount.kv: Creation complete after 0s [id=securepay]
 vault_kv_secret_v2.app: Creating...
+vault_kv_secret_v2.app: Creation complete after 0s [id=securepay/data/app]
+vault_mount.transit: Creation complete after 0s [id=transit]
+vault_mount.database: Creation complete after 0s [id=database]
+vault_transit_secret_backend_key.app: Creating...
 vault_transit_secret_backend_key.app: Creation complete after 0s [id=transit/keys/securepay]
 vault_database_secret_backend_connection.postgres: Creating...
-vault_kv_secret_v2.app: Creation complete after 0s [id=securepay/data/app]
-kubernetes_secret_v1.grafana: Creating...
-kubernetes_secret_v1.app: Creating...
 vault_database_secret_backend_connection.postgres: Creation complete after 0s [id=database/config/securepay]
-kubernetes_secret_v1.grafana: Creation complete after 0s [id=monitoring/grafana-admin]
 vault_database_secret_backend_role.readonly: Creating...
-kubernetes_secret_v1.app: Creation complete after 0s [id=securepay/securepay-secrets]
 vault_database_secret_backend_role.readonly: Creation complete after 0s [id=database/roles/securepay-readonly]
-tls_private_key.ca: Creation complete after 6s [id=114e5561b5af9737065f5cf2a43321c536f0e09a]
-tls_self_signed_cert.ca: Creating...
-tls_self_signed_cert.ca: Creation complete after 0s [id=37263721200808012070535963627740670285]
-kubernetes_config_map_v1.ca: Creating...
-tls_locally_signed_cert.server["kafka"]: Creating...
-tls_locally_signed_cert.server["postgres"]: Creating...
-tls_locally_signed_cert.server["redis"]: Creating...
-kubernetes_config_map_v1.ca: Creation complete after 0s [id=securepay/securepay-ca]
-tls_locally_signed_cert.server["redis"]: Creation complete after 0s [id=226579846084168702884271659746452319223]
-tls_locally_signed_cert.server["postgres"]: Creation complete after 0s [id=313334808719190083326124943427388503866]
-tls_locally_signed_cert.server["kafka"]: Creation complete after 0s [id=313684000879721024889386352946248014650]
-kubernetes_secret_v1.tls["postgres"]: Creating...
-kubernetes_secret_v1.tls["redis"]: Creating...
-kubernetes_secret_v1.tls["kafka"]: Creating...
-kubernetes_secret_v1.tls["kafka"]: Creation complete after 0s [id=securepay/kafka-tls]
-kubernetes_secret_v1.tls["redis"]: Creation complete after 0s [id=securepay/redis-tls]
-kubernetes_secret_v1.tls["postgres"]: Creation complete after 0s [id=securepay/postgres-tls]
 
-Apply complete! Resources: 32 added, 0 changed, 0 destroyed.
+Apply complete! Resources: 8 added, 1 changed, 0 destroyed.
 
 Outputs:
 
@@ -697,18 +291,21 @@ vault_paths = {
 
 === What Terraform created ===
 $ kubectl get namespace securepay monitoring --show-labels
-NAME         STATUS   AGE   LABELS
-securepay    Active   6s    kubernetes.io/metadata.name=securepay,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
-monitoring   Active   6s    kubernetes.io/metadata.name=monitoring,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+NAME         STATUS   AGE    LABELS
+securepay    Active   6h4m   kubernetes.io/metadata.name=securepay,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+monitoring   Active   6h4m   kubernetes.io/metadata.name=monitoring,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
 $ kubectl -n securepay get secrets,configmaps
-NAME                       TYPE     DATA   AGE
-secret/kafka-tls           Opaque   4      1s
-secret/postgres-tls        Opaque   4      1s
-secret/redis-tls           Opaque   4      1s
-secret/securepay-secrets   Opaque   3      6s
+NAME                                     TYPE                 DATA   AGE
+secret/kafka-tls                         Opaque               4      6h3m
+secret/postgres-tls                      Opaque               4      6h3m
+secret/redis-tls                         Opaque               4      6h3m
+secret/securepay-secrets                 Opaque               3      6h4m
+secret/sh.helm.release.v1.securepay.v1   helm.sh/release.v1   1      5h54m
 
 NAME                         DATA   AGE
-configmap/kube-root-ca.crt   1      7s
-configmap/securepay-ca       1      1s
+configmap/kafka-config       2      5h54m
+configmap/keycloak-realm     1      5h54m
+configmap/kube-root-ca.crt   1      6h4m
+configmap/securepay-ca       1      6h3m
 
 Done: iac  (output saved in reports/p3/iac.txt)
