@@ -1,0 +1,12 @@
+# HashiCorp Vault Helm values. Dev mode = in-memory and auto-unsealed: fine for a
+# lab, not for production (use raft storage and auto-unseal there).
+injector:
+  enabled: false
+server:
+  dev:
+    enabled: true
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+ui:
+  enabled: true

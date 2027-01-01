@@ -1,0 +1,19 @@
+
+=== An intruder pod (not part of the app) tries to reach the data stores ===
+$ kubectl apply -f k8s/tests/netpol-probe.yaml
+pod/intruder created
+PASS  probe works: intruder -> DNS allowed
+PASS  intruder -> postgres:5432 blocked
+PASS  intruder -> redis:6379 blocked
+PASS  intruder -> kafka:9092 blocked
+PASS  intruder -> keycloak:8080 blocked
+PASS  intruder -> transfer-service:8000 blocked
+
+=== Control: the transfer-service, which has a policy, still connects ===
+PASS  transfer-service -> postgres:5432 allowed
+PASS  transfer-service -> redis:6379 allowed
+PASS  transfer-service -> kafka:9092 allowed
+PASS  transfer-service -> keycloak:8080 allowed
+PASS  transfer-service -> internet blocked (no data exfiltration)
+
+Done: test-network  (output saved in reports/p3/test-network.txt)

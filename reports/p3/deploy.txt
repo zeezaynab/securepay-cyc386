@@ -1,0 +1,47 @@
+
+=== Helm deployment (first time takes a few minutes: images are downloaded) ===
+$ helm lint k8s/charts/securepay
+==> Linting k8s/charts/securepay
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+$ helm upgrade --install securepay k8s/charts/securepay -n securepay --set-file keycloak.realm=docker/keycloak/securepay-realm.json --wait --timeout 15m
+Release "securepay" does not exist. Installing it now.
+NAME: securepay
+LAST DEPLOYED: Fri Jan  1 20:10:25 2027
+NAMESPACE: securepay
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+=== Running workloads ===
+$ helm list -n securepay
+NAME     	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART          	APP VERSION
+securepay	securepay	1       	2027-01-01 20:10:25.951591784 +0500 PKT	deployed	securepay-1.0.0	1.0.0      
+$ kubectl -n securepay get pods,svc
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/audit-consumer-9f4b9dbdf-rh72f      1/1     Running   0          17m
+pod/kafka-76f8f4976f-22tl5              1/1     Running   0          17m
+pod/keycloak-6f956c5777-q448m           1/1     Running   0          17m
+pod/postgres-0                          1/1     Running   0          17m
+pod/redis-5cdfc55cdf-6594r              1/1     Running   0          17m
+pod/transfer-service-67bd844c6b-7fkvk   1/1     Running   0          17m
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/kafka              ClusterIP   10.96.39.94     <none>        9092/TCP   17m
+service/keycloak           ClusterIP   10.96.214.226   <none>        8080/TCP   17m
+service/postgres           ClusterIP   10.96.163.118   <none>        5432/TCP   17m
+service/redis              ClusterIP   10.96.113.124   <none>        6379/TCP   17m
+service/transfer-service   ClusterIP   10.96.211.120   <none>        8000/TCP   17m
+$ kubectl -n securepay get networkpolicy
+NAME                      POD-SELECTOR           AGE
+allow-dns                 <none>                 17m
+audit-consumer-egress     app=audit-consumer     17m
+default-deny-all          <none>                 17m
+kafka-ingress             app=kafka              17m
+keycloak-ingress          app=keycloak           17m
+postgres-ingress          app=postgres           17m
+redis-ingress             app=redis              17m
+transfer-service-egress   app=transfer-service   17m
+
+Done: deploy  (output saved in reports/p3/deploy.txt)

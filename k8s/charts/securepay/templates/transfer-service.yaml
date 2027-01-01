@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: transfer-service
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector: { app: transfer-service }
+  ports:
+    - { port: 8000, targetPort: 8000 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transfer-service
+  namespace: {{ $.Release.Namespace }}
+  labels: { app: transfer-service }
+spec:
+  replicas: {{ .Values.transferService.replicas }}
+  selector:
+    matchLabels: { app: transfer-service }
+  template:
+    metadata:
+      labels: { app: transfer-service }
+    spec:
+      serviceAccountName: transfer-service
+      {{- include "sp.podSecurity" . | nindent 6 }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        - name: wait-for-postgres
+          image: {{ .Values.transferService.image }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -c
+            - |
+              import socket, time
+              while True:
+                  try:
+                      socket.create_connection(("postgres", 5432), 2).close(); break
+                  except OSError:
+                      print("waiting for postgres", flush=True); time.sleep(3)
+          securityContext:
+            {{- include "sp.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+      containers:
+        - name: transfer-service
+          image: {{ .Values.transferService.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            {{- include "sp.secretEnv" (dict "name" "POSTGRES_PASSWORD" "secret" .Values.secretName) | nindent 12 }}
+            {{- include "sp.secretEnv" (dict "name" "REDIS_PASSWORD" "secret" .Values.secretName) | nindent 12 }}
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://{{ .Values.postgres.user }}:$(POSTGRES_PASSWORD)@postgres:5432/securepay?sslmode=verify-full&sslrootcert=/certs/ca.crt"
+            - name: REDIS_URL
+              value: "rediss://securepay:$(REDIS_PASSWORD)@redis:6379/0?ssl_cert_reqs=required&ssl_ca_certs=/certs/ca.crt"
+            - { name: KAFKA_BOOTSTRAP, value: "kafka:9092" }
+            - { name: KAFKA_TOPIC, value: transfers.events }
+            {{- if .Values.kafka.tls }}
+            - { name: KAFKA_SECURITY_PROTOCOL, value: SSL }
+            - { name: KAFKA_SSL_CA, value: /certs/ca.crt }
+            {{- end }}
+            - { name: OIDC_ISSUER, value: "http://localhost:8080/realms/securepay" }
+            - { name: OIDC_JWKS_URL, value: "http://keycloak:8080/realms/securepay/protocol/openid-connect/certs" }
+            - { name: OIDC_AUDIENCE, value: securepay-api }
+            - { name: APP_ENV, value: k8s }
+            - { name: ENABLE_DOCS, value: "false" }
+            - { name: RENDERER_MODE, value: {{ .Values.transferService.rendererMode | quote }} }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          securityContext:
+            {{- include "sp.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: ca, mountPath: /certs, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 16Mi }
+        - name: ca
+          configMap: { name: securepay-ca }

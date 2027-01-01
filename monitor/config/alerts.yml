@@ -1,0 +1,41 @@
+# Events come from docs/logging-format.md. P4 forwards the same events to QRadar.
+# "now minus 5 minutes ago" instead of increase(): it also counts the very first event.
+groups:
+  - name: securepay-security
+    rules:
+      - alert: AuthFailureBurst
+        expr: sum(securepay_security_events_total{event="auth_failure"}) - (sum(securepay_security_events_total{event="auth_failure"} offset 5m) or vector(0)) > 10
+        labels: { severity: warning, attack: T1110 }
+        annotations: { summary: "More than 10 failed logins or forged tokens in 5 minutes" }
+      - alert: PrivilegeEscalationAttempt
+        expr: sum(securepay_security_events_total{event="authz_denied"}) - (sum(securepay_security_events_total{event="authz_denied"} offset 5m) or vector(0)) > 3
+        labels: { severity: warning, attack: T1078 }
+        annotations: { summary: "A normal user keeps calling admin endpoints" }
+      - alert: BolaAttempt
+        expr: sum(securepay_security_events_total{event="bola_attempt"}) - (sum(securepay_security_events_total{event="bola_attempt"} offset 5m) or vector(0)) > 2
+        labels: { severity: critical, attack: T1530 }
+        annotations: { summary: "Someone is reading other users' transfers by ID" }
+      - alert: RendererCrash
+        expr: sum(securepay_security_events_total{event="renderer_crash"}) - (sum(securepay_security_events_total{event="renderer_crash"} offset 5m) or vector(0)) > 0
+        labels: { severity: critical, attack: T1203 }
+        annotations: { summary: "The native receipt-renderer crashed: possible memory exploit" }
+      - alert: RequestFlood
+        expr: sum(securepay_security_events_total{event="rate_limited"}) - (sum(securepay_security_events_total{event="rate_limited"} offset 5m) or vector(0)) > 3
+        labels: { severity: warning, attack: T1499 }
+        annotations: { summary: "Rate limiter is rejecting a flood of requests" }
+  - name: securepay-availability
+    rules:
+      - alert: PodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{namespace="securepay"}[15m]) > 2
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.pod }} keeps restarting" }
+      - alert: DeploymentDown
+        expr: kube_deployment_status_replicas_available{namespace="securepay"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "{{ $labels.deployment }} has no running pod" }
+      - alert: MonitoringTargetDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Prometheus cannot scrape {{ $labels.job }}" }

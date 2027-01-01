@@ -1,0 +1,61 @@
+
+=== 1. Static secrets live in Vault (values hidden) ===
+Path          Type         Accessor              Description
+----          ----         --------              -----------
+cubbyhole/    cubbyhole    cubbyhole_a62ea522    per-token private secret storage
+database/     database     database_85ac9713     n/a
+identity/     identity     identity_9b69e0fb     identity store
+secret/       kv           kv_b365808d           key/value secret storage
+securepay/    kv           kv_f30b4eb0           n/a
+sys/          system       system_f4c24a9b       system endpoints used for control, policy and debugging
+transit/      transit      transit_db8740f2      n/a
+==== Metadata Path ====
+securepay/metadata/app
+
+========== Metadata ==========
+Key                     Value
+---                     -----
+cas_required            false
+created_time            2027-01-01T15:00:27.24984046Z
+current_version         1
+custom_metadata         <nil>
+delete_version_after    0s
+max_versions            0
+oldest_version          0
+updated_time            2027-01-01T15:00:27.24984046Z
+
+====== Version 1 ======
+Key              Value
+---              -----
+created_time     2027-01-01T15:00:27.24984046Z
+deletion_time    n/a
+destroyed        false
+
+=== 2. Dynamic secret: Vault creates a database user that expires in 1 hour ===
+lease_id       database/creds/securepay-readonly/GsOMO0xAVnGcO5U6SgglGtpv
+lease_duration 3600 seconds
+username       v-token-securepa-GDmkEMWFbAjKFwp8p08J-1798830048
+password       ********
+ transfers 
+-----------
+         2
+(1 row)
+
+PASS  the temporary user can read
+ERROR:  permission denied for table transfers
+command terminated with exit code 1
+PASS  the temporary user cannot change data
+
+=== 3. Revoke it: the user is gone ===
+Success! Revoked any leases with prefix: database/creds/securepay-readonly
+PASS  login refused after revoke
+
+=== 4. AES-256-GCM encryption with key rotation (transit engine) ===
+before rotation: vault:v1:la4loZvindXrcn+Z3shyXf1kD2qzKHdo4WG8vh+LDP9aCyBP3j2M4Q==
+after rotation:  vault:v2:XJuBCbnQLCA1zkyQh912YzcwOiYSZDvxH82IY/CRmemZQVkCjJXfbg==
+decrypted:       account 1234
+auto_rotate_period        720h
+latest_version            2
+type                      aes256-gcm96
+
+Done: test-vault  (output saved in reports/p3/test-vault.txt)

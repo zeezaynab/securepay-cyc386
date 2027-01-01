@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector: { app: redis }
+  ports:
+    - { port: 6379 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: {{ $.Release.Namespace }}
+  labels: { app: redis }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      serviceAccountName: redis
+      {{- include "sp.podSecurity" . | nindent 6 }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          # TLS only (plain port off), default user off, app user limited to its own keys
+          command: ["redis-server"]
+          args:
+            - --port
+            - "0"
+            - --tls-port
+            - "6379"
+            - --tls-cert-file
+            - /certs/tls.crt
+            - --tls-key-file
+            - /certs/tls.key
+            - --tls-ca-cert-file
+            - /certs/ca.crt
+            - --tls-auth-clients
+            - "no"
+            - --tls-protocols
+            - TLSv1.3
+            - --dir
+            - /data
+            - --appendonly
+            - "yes"
+            - --user
+            - default
+            - "off"
+            - --user
+            - securepay
+            - "on"
+            - ">$(REDIS_PASSWORD)"
+            - "~rl:*"
+            - "~revoked:*"
+            - "+@all"
+            - "-@dangerous"
+          ports:
+            - containerPort: 6379
+          env:
+            {{- include "sp.secretEnv" (dict "name" "REDIS_PASSWORD" "secret" .Values.secretName) | nindent 12 }}
+          readinessProbe:
+            tcpSocket: { port: 6379 }
+            periodSeconds: 5
+          securityContext:
+            {{- include "sp.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tls, mountPath: /certs, readOnly: true }
+      volumes:
+        - { name: data, emptyDir: {} }
+        - name: tls
+          secret: { secretName: redis-tls, defaultMode: 0440 }

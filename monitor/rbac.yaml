@@ -1,0 +1,57 @@
+# Read-only access, one identity per component. None of them can read secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: securepay-prometheus
+rules:
+  - { apiGroups: [""], resources: [nodes, nodes/metrics], verbs: [get, list, watch] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: securepay-prometheus
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: monitoring
+roleRef:
+  kind: ClusterRole
+  name: securepay-prometheus
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-state-metrics
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: securepay-kube-state-metrics
+rules:
+  - { apiGroups: [""], resources: [pods, namespaces], verbs: [list, watch] }
+  - { apiGroups: [apps], resources: [deployments, statefulsets], verbs: [list, watch] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: securepay-kube-state-metrics
+subjects:
+  - kind: ServiceAccount
+    name: kube-state-metrics
+    namespace: monitoring
+roleRef:
+  kind: ClusterRole
+  name: securepay-kube-state-metrics
+  apiGroup: rbac.authorization.k8s.io
+---
+# Alloy may read logs in the securepay namespace only
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy

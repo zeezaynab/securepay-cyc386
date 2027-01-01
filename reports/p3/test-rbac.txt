@@ -1,0 +1,19 @@
+
+=== RBAC: the Blue Team account may look, but not touch ===
+PASS  blue-team get pods -> yes
+PASS  blue-team get pods/log -> yes
+PASS  blue-team get secrets -> no
+PASS  blue-team delete pods -> no
+PASS  blue-team create deployments.apps -> no
+PASS  blue-team create pods/exec -> no
+
+=== Container hardening as seen from inside the pod ===
+$ kubectl -n securepay exec deploy/transfer-service -c transfer-service -- id
+uid=10001(app) gid=10001(app) groups=10001(app)
+PASS  root filesystem is read-only
+PASS  no Kubernetes API token in the pod
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+
+Done: test-rbac  (output saved in reports/p3/test-rbac.txt)

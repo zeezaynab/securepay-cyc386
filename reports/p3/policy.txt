@@ -1,0 +1,23 @@
+
+=== Kyverno (Policy-as-Code) ===
+$ kubectl -n kyverno get pods
+NAME                                             READY   STATUS    RESTARTS   AGE
+kyverno-admission-controller-bfb99d565-mx2cp     1/1     Running   0          2m1s
+kyverno-background-controller-5fcc4b78fb-hs8cc   1/1     Running   0          2m1s
+kyverno-cleanup-controller-86dd78fbd9-bjtvm      1/1     Running   0          2m1s
+kyverno-reports-controller-7c6f7c7fc5-twt7t      1/1     Running   0          2m1s
+$ kubectl apply -f k8s/policies/
+clusterpolicy.kyverno.io/disallow-latest-tag created
+clusterpolicy.kyverno.io/require-resource-limits created
+clusterpolicy.kyverno.io/restrict-image-sources created
+clusterpolicy.kyverno.io/require-read-only-rootfs created
+clusterpolicy.kyverno.io/block-vulnerable-renderer created
+$ kubectl get clusterpolicy
+NAME                        ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+block-vulnerable-renderer   true        true         True    2s    Ready
+disallow-latest-tag         true        true         True    2s    Ready
+require-read-only-rootfs    true        true         True    2s    Ready
+require-resource-limits     true        true         True    2s    Ready
+restrict-image-sources      true        true         True    2s    Ready
+
+Done: policy  (output saved in reports/p3/policy.txt)

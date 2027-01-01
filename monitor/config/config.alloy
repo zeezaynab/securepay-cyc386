@@ -1,0 +1,59 @@
+// Collects the logs of the securepay pods through the Kubernetes API (no host mounts,
+// so this pod also runs under Pod Security "restricted").
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces { names = ["securepay"] }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.securepay.receiver]
+}
+
+loki.process "securepay" {
+  forward_to = [loki.write.local.receiver]
+
+  // only our two services write the JSON log format
+  stage.match {
+    selector = "{app=~\"transfer-service|audit-consumer\"}"
+    stage.json {
+      expressions = { event = "", level = "" }
+    }
+    stage.labels {
+      values = { event = "", level = "" }
+    }
+    stage.match {
+      selector = "{level=~\"WARNING|ERROR\"}"
+      stage.metrics {
+        metric.counter {
+          name              = "security_events_total"
+          description       = "Security events logged by SecurePay"
+          prefix            = "securepay_"
+          match_all         = true
+          action            = "inc"
+          max_idle_duration = "24h"
+        }
+      }
+    }
+  }
+}
+
+loki.write "local" {
+  endpoint { url = "http://loki:3100/loki/api/v1/push" }
+}

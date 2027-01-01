@@ -1,3 +1,3 @@
-# CI/CD (GitHub Actions) — owner: P3
-
-Unit/security tests: `cd src/transfer-service && pip install -r requirements-dev.txt && pytest -q`
+# CI/CD (P3)
+GitHub only runs workflows from `.github/workflows/`, so the pipeline is `.github/workflows/devsecops.yml`.
+This folder has its helpers: `sonar-scan.sh` (SonarQube), `opa/` (conftest policy), `trivyignore` (accepted risks).

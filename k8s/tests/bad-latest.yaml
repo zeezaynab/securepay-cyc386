@@ -1,0 +1,15 @@
+# Passes Pod Security, must be rejected by Kyverno (latest tag, no limits, unknown image)
+apiVersion: v1
+kind: Pod
+metadata: { name: bad-latest, namespace: securepay }
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: c
+      image: nginx:latest
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: ["ALL"] }

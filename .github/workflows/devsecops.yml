@@ -1,0 +1,169 @@
+# SecurePay DevSecOps pipeline (Person 3). Every job is a security gate.
+# Needs no repository secrets. CodeQL needs a public repo (or GitHub Code Security).
+name: DevSecOps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned on purpose: 0.69.4 to 0.69.6 were malicious (CVE-2026-33634)
+  TRIVY: aquasec/trivy:0.69.3
+
+jobs:
+  tests:
+    name: 1 - Security unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build the receipt-renderer and show its mitigations
+        run: make -C src/receipt-renderer all check
+      - name: pytest
+        working-directory: src/transfer-service
+        run: |
+          pip install -q -r requirements-dev.txt
+          pytest -q
+
+  sonarqube:
+    name: 2 - SAST SonarQube
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scan and wait for the quality gate
+        run: |
+          sudo sysctl -w vm.max_map_count=262144
+          bash ci/sonar-scan.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sonarqube-report, path: reports/p3/sonarqube-*.json, if-no-files-found: ignore }
+
+  codeql:
+    name: 3 - SAST CodeQL
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.repository.private }}
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: python, build-mode: none }
+          - { language: c-cpp, build-mode: manual }
+          - { language: actions, build-mode: none }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+      - if: matrix.build-mode == 'manual'
+        run: make -C src/receipt-renderer clean all
+      - uses: github/codeql-action/analyze@v4
+
+  policy:
+    name: 4 - IaC and Policy-as-Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.13.4, terraform_wrapper: false }
+      - name: Terraform fmt and validate
+        run: |
+          terraform -chdir=iac fmt -check
+          terraform -chdir=iac init -backend=false -input=false
+          terraform -chdir=iac validate
+      - name: Render the Helm chart
+        run: |
+          helm lint k8s/charts/securepay
+          helm template securepay k8s/charts/securepay -n securepay \
+            --set-file keycloak.realm=docker/keycloak/securepay-realm.json > rendered.yaml
+          kubectl kustomize monitor > monitoring.yaml
+      - name: Install conftest and the Kyverno CLI
+        run: |
+          curl -fsSL https://github.com/open-policy-agent/conftest/releases/download/v0.62.0/conftest_0.62.0_Linux_x86_64.tar.gz | sudo tar xz -C /usr/local/bin conftest
+          curl -fsSL https://github.com/kyverno/kyverno/releases/download/v1.15.2/kyverno-cli_v1.15.2_linux_x86_64.tar.gz | sudo tar xz -C /usr/local/bin kyverno
+      - name: OPA gate
+        run: conftest test --policy ci/opa rendered.yaml monitoring.yaml
+      - name: Kyverno gate (our chart must pass)
+        run: kyverno apply k8s/policies/securepay-policies.yaml -r rendered.yaml
+      - name: Kyverno gate (the bad pod must fail)
+        run: |
+          if kyverno apply k8s/policies/securepay-policies.yaml -r k8s/tests/bad-latest.yaml; then
+            echo "::error::the policies let a bad pod through"; exit 1
+          fi
+      - name: Trivy misconfiguration scan
+        run: |
+          mkdir scan && cp rendered.yaml monitoring.yaml scan/ && cp -r docker iac scan/ && cp ci/trivyignore scan/
+          docker run --rm -v "$PWD/scan:/scan:ro" "$TRIVY" config --severity HIGH,CRITICAL --exit-code 1 --ignorefile /scan/trivyignore /scan
+
+  images:
+    name: 5 - Container scan Trivy
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [transfer-service, audit-consumer]
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t "securepay/${{ matrix.service }}:ci" -f "docker/${{ matrix.service }}.Dockerfile" .
+      - name: Report HIGH and CRITICAL
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" "$TRIVY" \
+            image --severity HIGH,CRITICAL --format table --output "/out/trivy-${{ matrix.service }}.txt" "securepay/${{ matrix.service }}:ci"
+          cat "trivy-${{ matrix.service }}.txt"
+      - uses: actions/upload-artifact@v4
+        with: { name: "trivy-${{ matrix.service }}", path: "trivy-${{ matrix.service }}.txt" }
+      - name: Gate - no CRITICAL with a fix available
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" \
+            image --quiet --severity CRITICAL --ignore-unfixed --exit-code 1 "securepay/${{ matrix.service }}:ci"
+
+  dast:
+    name: 6 - DAST OWASP ZAP
+    runs-on: ubuntu-latest
+    needs: [tests]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Start the stack with throw-away passwords
+        run: |
+          sed -E "s/change-me-[a-z]+/$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --build
+          timeout 300 bash -c 'until curl -fs http://localhost:8080/realms/securepay >/dev/null && curl -fs http://localhost:8000/readyz >/dev/null; do sleep 3; done' \
+            || { docker compose ps -a; docker compose logs --tail 30; exit 1; }
+      - name: ZAP baseline and API scan
+        run: |
+          mkdir -p docs/pentest/zap && chmod 777 docs/pentest/zap && chmod -f a+rw docs/pentest/zap/* || true
+          rm -f docs/pentest/zap/*.json docs/pentest/zap/*.html docs/pentest/zap/*.md
+          bash docs/pentest/run-zap.sh
+      - name: Gate - no high-risk alert
+        run: |
+          python - <<'PY'
+          import json, sys
+          high = []
+          for f in ("baseline", "api-scan"):
+              report = json.load(open(f"docs/pentest/zap/{f}.json"))
+              for site in report["site"]:
+                  for a in site["alerts"]:
+                      print(f"{f:9} {a['riskdesc']:28} {a['name']}")
+                      if a["riskcode"] == "3":
+                          high.append(a["name"])
+          sys.exit(f"High-risk alerts: {high}" if high else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zap-reports, path: docs/pentest/zap/ }

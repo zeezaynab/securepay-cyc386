@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]
+  # Alloy turns the app's security log events into counters
+  - job_name: security-events
+    static_configs: [{ targets: ["alloy:12345"] }]
+  - job_name: kube-state-metrics
+    static_configs: [{ targets: ["kube-state-metrics:8080"] }]
+  # container CPU and memory, straight from the kubelet. Going through the API server
+  # would need nodes/proxy, which allows privilege escalation (Trivy KSV-0047).
+  - job_name: cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    tls_config: { insecure_skip_verify: true } # kind's kubelet certificate is self-signed
+    authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+    kubernetes_sd_configs: [{ role: node }]

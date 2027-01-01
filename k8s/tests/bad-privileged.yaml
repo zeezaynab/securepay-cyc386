@@ -1,0 +1,10 @@
+# Must be rejected by Pod Security Standard "restricted"
+apiVersion: v1
+kind: Pod
+metadata: { name: bad-privileged, namespace: securepay }
+spec:
+  containers:
+    - name: c
+      image: redis:7-alpine
+      securityContext: { privileged: true }
+      resources: { limits: { cpu: 100m, memory: 32Mi } }
