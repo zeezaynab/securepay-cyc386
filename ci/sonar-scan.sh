@@ -30,9 +30,12 @@ TOKEN=$(curl -fsS -u "admin:$PW" -X POST $URL/api/user_tokens/generate -d type=G
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
 
 rc=0
-docker run --rm --network $NET -u "$(id -u):$(id -g)" -v "$PWD:/usr/src" -e SONAR_USER_HOME=/tmp/.sonar \
+docker run --rm --network $NET -u "$(id -u):$(id -g)" -v "$PWD:/usr/src" -e SONAR_USER_HOME=/tmp/.sonar -e SCANNER_WORKDIR_PATH=/tmp/sonar-work \
   -e SONAR_HOST_URL=http://$SRV:9000 -e SONAR_TOKEN="$TOKEN" sonarsource/sonar-scanner-cli:11 || rc=$?
 
+if ! curl -fs -u "admin:$PW" "$URL/api/components/show?component=securepay" >/dev/null; then
+  echo "The scan itself failed, see the scanner log above."; exit 1
+fi
 curl -fsS -u "admin:$PW" "$URL/api/measures/component?component=securepay&metricKeys=bugs,vulnerabilities,security_hotspots,code_smells,ncloc,duplicated_lines_density" \
   -o reports/p3/sonarqube-measures.json
 curl -fsS -u "admin:$PW" "$URL/api/issues/search?components=securepay&ps=500" -o reports/p3/sonarqube-issues.json

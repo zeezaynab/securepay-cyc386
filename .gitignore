@@ -27,3 +27,6 @@ docs/pentest/zap/.token
 tfplan
 .p3/
 .scannerwork/
+
+reports/p3/zap/
+reports/p3/sonar.txt

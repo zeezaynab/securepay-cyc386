@@ -142,28 +142,28 @@ jobs:
       - name: Start the stack with throw-away passwords
         run: |
           sed -E "s/change-me-[a-z]+/$(openssl rand -hex 16)/" .env.example > .env
+          # lift the rate limits for the scan only, or ZAP gets "429" instead of real answers
+          printf '\nGLOBAL_RATE_LIMIT_PER_MIN=1000000\nTRANSFER_RATE_LIMIT_PER_MIN=1000000\n' >> .env
           docker compose up -d --build
           timeout 300 bash -c 'until curl -fs http://localhost:8080/realms/securepay >/dev/null && curl -fs http://localhost:8000/readyz >/dev/null; do sleep 3; done' \
             || { docker compose ps -a; docker compose logs --tail 30; exit 1; }
       - name: ZAP baseline and API scan
-        run: |
-          mkdir -p docs/pentest/zap && chmod 777 docs/pentest/zap && chmod -f a+rw docs/pentest/zap/* || true
-          rm -f docs/pentest/zap/*.json docs/pentest/zap/*.html docs/pentest/zap/*.md
-          bash docs/pentest/run-zap.sh
+        run: bash ci/zap-scan.sh
       - name: Gate - no high-risk alert
         run: |
           python - <<'PY'
           import json, sys
           high = []
           for f in ("baseline", "api-scan"):
-              report = json.load(open(f"docs/pentest/zap/{f}.json"))
-              for site in report["site"]:
-                  for a in site["alerts"]:
-                      print(f"{f:9} {a['riskdesc']:28} {a['name']}")
-                      if a["riskcode"] == "3":
-                          high.append(a["name"])
-          sys.exit(f"High-risk alerts: {high}" if high else 0)
+              alerts = [a for site in json.load(open(f"reports/p3/zap/{f}.json"))["site"] for a in site["alerts"]]
+              print(f"ZAP {f}: {len(alerts)} alert type(s)")
+              for a in alerts:
+                  print(f"   {a['riskdesc']:28} {a['name']}")
+              high += [a["name"] for a in alerts if a["riskcode"] == "3"]
+          if high:
+              sys.exit(f"GATE FAILED, high-risk alerts: {high}")
+          print("GATE PASSED: no high-risk alerts")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: zap-reports, path: docs/pentest/zap/ }
+        with: { name: zap-reports, path: reports/p3/zap/ }
