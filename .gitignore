@@ -17,3 +17,16 @@ receipt-renderer-safe
 *.p12
 *.jks
 certs/
+*.token
+docs/pentest/zap/.token
+
+# P3
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+.p3/
+.scannerwork/
+
+reports/p3/zap/
+reports/p3/sonar.txt

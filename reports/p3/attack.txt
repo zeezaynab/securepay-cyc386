@@ -1,0 +1,20 @@
+
+=== Attack traffic (Red Team) against the cluster ===
+15x no token           -> auth_failure
+ 5x forged alg=none     -> auth_failure (disallowed_alg)
+ 5x user on admin API    -> authz_denied
+ 5x someone else's data  -> bola_attempt
+ 8x SQL injection/fuzz   -> input_validation_failed
+ 3x buffer overflow      -> renderer_input_rejected (hardened build)
+14x transfer flood       -> rate_limited
+
+=== Security events written by the app ===
+   20  auth_failure
+    8  input_validation_failed
+    5  authz_denied
+    5  bola_attempt
+    5  rate_limited
+    3  renderer_input_rejected
+Wait one minute, then open Grafana: ./scripts/p3.sh ui
+
+Done: attack  (output saved in reports/p3/attack.txt)

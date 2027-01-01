@@ -1,0 +1,39 @@
+
+=== 1. Pod Security Standard 'restricted' must reject a privileged pod ===
+$ kubectl apply -f k8s/tests/bad-privileged.yaml
+Error from server (Forbidden): error when creating "k8s/tests/bad-privileged.yaml": pods "bad-privileged" is forbidden: violates PodSecurity "restricted:latest": privileged (container "c" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "c" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "c" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "c" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "c" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+PASS  rejected: privileged pod
+
+=== 2. Kyverno must reject ':latest', missing limits and unknown images ===
+$ kubectl apply -f k8s/tests/bad-latest.yaml
+Error from server: error when creating "k8s/tests/bad-latest.yaml": admission webhook "validate.kyverno.svc-fail" denied the request: 
+
+resource Pod/securepay/bad-latest was blocked due to the following policies 
+
+disallow-latest-tag:
+  require-fixed-tag: 'validation failure: validation error: Image must use a fixed
+    tag, not '':latest'' or no tag. rule require-fixed-tag failed at path /image/'
+require-resource-limits:
+  cpu-and-memory-limits: 'validation failure: validation error: CPU and memory limits
+    are required. rule cpu-and-memory-limits failed at path /resources/limits/'
+restrict-image-sources:
+  allow-listed-images: 'validation failure: validation error: Image is not on the
+    SecurePay allow-list. rule allow-listed-images failed at path /image/'
+PASS  rejected: nginx:latest without limits
+
+=== 3. Kyverno must reject the vulnerable receipt-renderer ===
+$ kubectl -n securepay set env deployment/transfer-service RENDERER_MODE=vuln
+error: failed to patch env update to pod template: admission webhook "validate.kyverno.svc-fail" denied the request: 
+
+resource Deployment/securepay/transfer-service was blocked due to the following policies 
+
+block-vulnerable-renderer:
+  autogen-renderer-must-be-safe: 'validation failure: RENDERER_MODE=vuln is not allowed
+    in the cluster.'
+PASS  rejected: RENDERER_MODE=vuln
+
+=== 4. A compliant pod is accepted ===
+pod/intruder created (server dry run)
+PASS  compliant pod accepted
+
+Done: test-policy  (output saved in reports/p3/test-policy.txt)

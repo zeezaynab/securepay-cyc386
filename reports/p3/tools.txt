@@ -1,0 +1,17 @@
+
+=== Installing kubectl, kind, helm, terraform ===
+$ docker --version
+Docker version 29.10.2, build 57d3ebd
+$ kubectl version --client
+Client Version: v1.33.4
+Kustomize Version: v5.6.0
+$ kind version
+kind v0.30.0 go1.24.6 linux/amd64
+$ helm version --short
+v3.19.0+g3d8990f
+$ terraform version
+Terraform v1.17.3
+on linux_amd64
+
+
+Done: tools  (output saved in reports/p3/tools.txt)

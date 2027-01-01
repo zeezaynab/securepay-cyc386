@@ -1,0 +1,17 @@
+
+=== End-to-end test on Kubernetes ===
+PASS  alice and bob logged in through Keycloak
+{"id":"f900bc81-dd3b-4384-938c-0e5ceb003122","owner_username":"alice","balance":"948.91"}
+{"id":"4a3dd790-c1fd-4428-900b-6e9178b1844a","from_account_id":"f900bc81-dd3b-4384-938c-0e5ceb003122","to_account_id":"425617a8-b523-44d2-9b29-f9516d6103be","amount":"25.00","memo":"kubernetes test","status":"completed","created_at":"2027-01-01T21:04:43.637114Z"}
+PASS  transfer -> 201
+PASS  alice on admin endpoint -> 403
+PASS  request without a token -> 401
+PASS  API docs in the cluster -> 404
+
+=== The transfer went through Kafka (TLS) to the audit-consumer ===
+{"ts": "2027-01-01T20:51:52.408+00:00", "level": "INFO", "service": "audit-consumer", "event": "service_start"}
+{"ts": "2027-01-01T21:04:44.697+00:00", "level": "INFO", "service": "audit-consumer", "event": "audit_transfer", "transfer_id": "4a3dd790-c1fd-4428-900b-6e9178b1844a", "user_sub": "a046114f-1593-4223-b837-0a104cbcc5cf", "username": "alice", "from_account_id": "f900bc81-dd3b-4384-938c-0e5ceb003122", "to_account_id": "425617a8-b523-44d2-9b29-f9516d6103be", "amount_cents": 2500, "src_ip": "127.0.0.1", "request_id": "7b5eece6-6d14-433d-a83f-2de0c712e6bf", "event_ts": "2027-01-01T21:04:43.637114+00:00", "risk_flags": [], "partition": 0, "offset": 12}
+{"ts": "2027-01-01T21:04:44.812+00:00", "level": "INFO", "service": "audit-consumer", "event": "audit_transfer", "transfer_id": "6990b974-0ae1-4758-9a16-0c54bcf1b052", "user_sub": "a046114f-1593-4223-b837-0a104cbcc5cf", "username": "alice", "from_account_id": "f900bc81-dd3b-4384-938c-0e5ceb003122", "to_account_id": "425617a8-b523-44d2-9b29-f9516d6103be", "amount_cents": 2500, "src_ip": "127.0.0.1", "request_id": "bcba92b9-e8a0-42ad-9b51-abe26a185ed9", "event_ts": "2027-01-01T21:04:43.749464+00:00", "risk_flags": [], "partition": 0, "offset": 13}
+PASS  audit event received
+
+Done: test-app  (output saved in reports/p3/test-app.txt)

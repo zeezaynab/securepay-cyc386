@@ -1,3 +1,7 @@
-# Kubernetes manifests & Helm charts — owner: P3
+# Kubernetes (P3)
+Run everything with `./scripts/p3.sh` (it prints the order of the stages).
 
-Images from P1: `securepay/transfer-service`, `securepay/audit-consumer` (port 8000, probes `/healthz` and `/readyz`, runs as UID 10001, needs a writable `/tmp` emptyDir).
+- `kind-config.yaml`: local one-node cluster
+- `charts/securepay/`: Helm chart with all six workloads, 8 NetworkPolicies, RBAC, RuntimeClass
+- `policies/`: Kyverno policies (enforced in the `securepay` namespace)
+- `tests/`: pods that must be rejected, and the intruder pod for the network test

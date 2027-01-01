@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-consumer
+  namespace: {{ $.Release.Namespace }}
+  labels: { app: audit-consumer }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: audit-consumer }
+  template:
+    metadata:
+      labels: { app: audit-consumer }
+    spec:
+      serviceAccountName: audit-consumer
+      {{- include "sp.podSecurity" . | nindent 6 }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # creates the topic over the same TLS listener the apps use
+        - name: create-topic
+          image: {{ .Values.kafka.image }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              until /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 \
+                --command-config /config/client.properties --create --if-not-exists \
+                --topic transfers.events --partitions 3 --replication-factor 1; do
+                echo "waiting for kafka"; sleep 5
+              done
+          env:
+            - { name: LOG_DIR, value: /tmp }
+            - { name: KAFKA_HEAP_OPTS, value: "-Xmx128m" }
+          securityContext:
+            {{- include "sp.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: "1", memory: 384Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: kafka-config, mountPath: /config, readOnly: true }
+            - { name: ca, mountPath: /certs, readOnly: true }
+      containers:
+        - name: audit-consumer
+          image: {{ .Values.auditConsumer.image }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka:9092" }
+            - { name: KAFKA_TOPIC, value: transfers.events }
+            - { name: KAFKA_GROUP_ID, value: audit-consumer }
+            {{- if .Values.kafka.tls }}
+            - { name: KAFKA_SECURITY_PROTOCOL, value: SSL }
+            - { name: KAFKA_SSL_CA, value: /certs/ca.crt }
+            {{- end }}
+          securityContext:
+            {{- include "sp.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - { name: ca, mountPath: /certs, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: ca
+          configMap: { name: securepay-ca }
+        - name: kafka-config
+          configMap: { name: kafka-config }

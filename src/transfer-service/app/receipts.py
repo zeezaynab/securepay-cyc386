@@ -17,9 +17,10 @@ import os
 import shutil
 import signal
 import subprocess
+import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .auth import Principal, get_principal
 from .logging_setup import log_event
@@ -38,6 +39,13 @@ def _resolve_renderer() -> tuple[str, str]:
 class ReceiptRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     memo: str = Field(..., max_length=4096)  # intentionally loose: let the binary meet the attack
+
+    @field_validator("memo")
+    @classmethod
+    def no_control_chars(cls, v: str) -> str:
+        if any(unicodedata.category(ch).startswith("C") for ch in v):
+            raise ValueError("memo contains control characters")
+        return v
 
 
 class ReceiptResponse(BaseModel):

@@ -1,0 +1,67 @@
+# One identity per workload, no API token mounted in any pod.
+{{- range list "transfer-service" "audit-consumer" "postgres" "redis" "kafka" "keycloak" }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ . }}
+  namespace: {{ $.Release.Namespace }}
+automountServiceAccountToken: false
+{{- end }}
+---
+# Blue Team identity: may read pods, logs and events, but not secrets and no changes.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: blue-team
+  namespace: {{ $.Release.Namespace }}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-only-observer
+  namespace: {{ $.Release.Namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events", "services"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: blue-team-read-only
+  namespace: {{ $.Release.Namespace }}
+subjects:
+  - kind: ServiceAccount
+    name: blue-team
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: read-only-observer
+  apiGroup: rbac.authorization.k8s.io
+---
+# Explicit container runtime. Swap the handler for gVisor (runsc) on nodes that have it.
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: securepay-runc
+handler: {{ .Values.runtimeHandler }}
+---
+# The log collector (monitoring/alloy) may read pod logs in this namespace only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alloy-read-only
+  namespace: {{ $.Release.Namespace }}
+subjects:
+  - kind: ServiceAccount
+    name: alloy
+    namespace: monitoring
+roleRef:
+  kind: Role
+  name: read-only-observer
+  apiGroup: rbac.authorization.k8s.io

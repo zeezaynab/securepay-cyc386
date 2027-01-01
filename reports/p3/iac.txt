@@ -1,0 +1,311 @@
+
+=== HashiCorp Vault ===
+pod/vault-0 condition met
+
+=== Terraform ===
+$ terraform -chdir=iac init -input=false
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing version 4.1.0 of hashicorp/tls from the dependency lock file
+- Reusing version 2.38.0 of hashicorp/kubernetes from the dependency lock file
+- Reusing version 5.7.0 of hashicorp/vault from the dependency lock file
+- Reusing version 3.7.2 of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/tls v4.1.0
+- Using previously-installed hashicorp/kubernetes v2.38.0
+- Using previously-installed hashicorp/vault v5.7.0
+- Using previously-installed hashicorp/random v3.7.2
+
+Terraform has been successfully initialized!
+$ terraform -chdir=iac validate
+Success! The configuration is valid.
+
+$ terraform -chdir=iac plan -input=false -out=tfplan
+random_password.app["KC_BOOTSTRAP_ADMIN_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["POSTGRES_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["REDIS_PASSWORD"]: Refreshing state... [id=none]
+random_password.app["GRAFANA_ADMIN_PASSWORD"]: Refreshing state... [id=none]
+tls_private_key.server["redis"]: Refreshing state... [id=1d587e573032658a86d17164e27aaadc606619f3]
+kubernetes_namespace_v1.this["securepay"]: Refreshing state... [id=securepay]
+tls_private_key.server["kafka"]: Refreshing state... [id=7e028591221a485d066dd11c8e5bfcbde2ae5a00]
+tls_private_key.server["postgres"]: Refreshing state... [id=43abfd5f7f5d927a3c82648019401fb60a75c3be]
+kubernetes_namespace_v1.this["monitoring"]: Refreshing state... [id=monitoring]
+tls_private_key.ca: Refreshing state... [id=114e5561b5af9737065f5cf2a43321c536f0e09a]
+vault_policy.auditor: Refreshing state... [id=securepay-auditor]
+vault_mount.transit: Refreshing state... [id=transit]
+vault_mount.database: Refreshing state... [id=database]
+vault_audit.stdout: Refreshing state... [id=file]
+vault_mount.kv: Refreshing state... [id=securepay]
+tls_cert_request.server["postgres"]: Refreshing state... [id=7e633c933263e6ba3a7af958eaef7743530012de]
+tls_cert_request.server["kafka"]: Refreshing state... [id=2679f1742219df1ad64c5f16d3d1f7984e07f25c]
+tls_cert_request.server["redis"]: Refreshing state... [id=5fe7c058f0967e83903b1e9e677191c261d70d3c]
+tls_self_signed_cert.ca: Refreshing state... [id=37263721200808012070535963627740670285]
+vault_transit_secret_backend_key.app: Refreshing state... [id=transit/keys/securepay]
+vault_database_secret_backend_connection.postgres: Refreshing state... [id=database/config/securepay]
+vault_kv_secret_v2.app: Refreshing state... [id=securepay/data/app]
+kubernetes_config_map_v1.ca: Refreshing state... [id=securepay/securepay-ca]
+kubernetes_secret_v1.grafana: Refreshing state... [id=monitoring/grafana-admin]
+tls_locally_signed_cert.server["kafka"]: Refreshing state... [id=313684000879721024889386352946248014650]
+kubernetes_secret_v1.app: Refreshing state... [id=securepay/securepay-secrets]
+tls_locally_signed_cert.server["postgres"]: Refreshing state... [id=313334808719190083326124943427388503866]
+tls_locally_signed_cert.server["redis"]: Refreshing state... [id=226579846084168702884271659746452319223]
+vault_database_secret_backend_role.readonly: Refreshing state... [id=database/roles/securepay-readonly]
+kubernetes_secret_v1.tls["postgres"]: Refreshing state... [id=securepay/postgres-tls]
+kubernetes_secret_v1.tls["kafka"]: Refreshing state... [id=securepay/kafka-tls]
+kubernetes_secret_v1.tls["redis"]: Refreshing state... [id=securepay/redis-tls]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # vault_database_secret_backend_connection.postgres has been deleted
+  - resource "vault_database_secret_backend_connection" "postgres" {
+        id                = "database/config/securepay"
+      - name              = "securepay" -> null
+        # (4 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # vault_mount.database has been deleted
+  - resource "vault_mount" "database" {
+        id                           = "database"
+      - path                         = "database" -> null
+        # (13 unchanged attributes hidden)
+    }
+
+  # vault_mount.kv has been deleted
+  - resource "vault_mount" "kv" {
+        id                           = "securepay"
+      - path                         = "securepay" -> null
+        # (14 unchanged attributes hidden)
+    }
+
+  # vault_mount.transit has been deleted
+  - resource "vault_mount" "transit" {
+        id                           = "transit"
+      - path                         = "transit" -> null
+        # (13 unchanged attributes hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # vault_audit.stdout will be created
+  + resource "vault_audit" "stdout" {
+      + id      = (known after apply)
+      + options = {
+          + "file_path" = "stdout"
+        }
+      + path    = (known after apply)
+      + type    = "file"
+    }
+
+  # vault_database_secret_backend_connection.postgres will be created
+  + resource "vault_database_secret_backend_connection" "postgres" {
+      + allowed_roles     = [
+          + "securepay-readonly",
+        ]
+      + backend           = "database"
+      + id                = (known after apply)
+      + name              = "securepay"
+      + plugin_name       = (known after apply)
+      + verify_connection = false
+
+      + postgresql {
+          + connection_url          = "postgresql://{{username}}:{{password}}@postgres.securepay.svc:5432/securepay?sslmode=require"
+          + max_open_connections    = 2
+          + password                = (sensitive value)
+          + password_authentication = "password"
+          + password_wo             = (write-only attribute)
+          + username                = "securepay"
+        }
+    }
+
+  # vault_database_secret_backend_role.readonly will be created
+  + resource "vault_database_secret_backend_role" "readonly" {
+      + backend             = "database"
+      + creation_statements = [
+          + "CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';",
+          + "GRANT SELECT ON ALL TABLES IN SCHEMA public TO \"{{name}}\";",
+        ]
+      + credential_type     = (known after apply)
+      + db_name             = "securepay"
+      + default_ttl         = 3600
+      + id                  = (known after apply)
+      + max_ttl             = 14400
+      + name                = "securepay-readonly"
+    }
+
+  # vault_kv_secret_v2.app will be created
+  + resource "vault_kv_secret_v2" "app" {
+      + data                = (sensitive value)
+      + data_json           = (sensitive value)
+      + data_json_wo        = (write-only attribute)
+      + delete_all_versions = false
+      + disable_read        = false
+      + id                  = (known after apply)
+      + metadata            = (known after apply)
+      + mount               = "securepay"
+      + name                = "app"
+      + path                = (known after apply)
+
+      + custom_metadata (known after apply)
+    }
+
+  # vault_mount.database will be created
+  + resource "vault_mount" "database" {
+      + accessor                     = (known after apply)
+      + audit_non_hmac_request_keys  = (known after apply)
+      + audit_non_hmac_response_keys = (known after apply)
+      + default_lease_ttl_seconds    = (known after apply)
+      + external_entropy_access      = false
+      + force_no_cache               = (known after apply)
+      + id                           = (known after apply)
+      + max_lease_ttl_seconds        = (known after apply)
+      + path                         = "database"
+      + seal_wrap                    = (known after apply)
+      + type                         = "database"
+    }
+
+  # vault_mount.kv will be created
+  + resource "vault_mount" "kv" {
+      + accessor                     = (known after apply)
+      + audit_non_hmac_request_keys  = (known after apply)
+      + audit_non_hmac_response_keys = (known after apply)
+      + default_lease_ttl_seconds    = (known after apply)
+      + external_entropy_access      = false
+      + force_no_cache               = (known after apply)
+      + id                           = (known after apply)
+      + max_lease_ttl_seconds        = (known after apply)
+      + options                      = {
+          + "version" = "2"
+        }
+      + path                         = "securepay"
+      + seal_wrap                    = (known after apply)
+      + type                         = "kv"
+    }
+
+  # vault_mount.transit will be created
+  + resource "vault_mount" "transit" {
+      + accessor                     = (known after apply)
+      + audit_non_hmac_request_keys  = (known after apply)
+      + audit_non_hmac_response_keys = (known after apply)
+      + default_lease_ttl_seconds    = (known after apply)
+      + external_entropy_access      = false
+      + force_no_cache               = (known after apply)
+      + id                           = (known after apply)
+      + max_lease_ttl_seconds        = (known after apply)
+      + path                         = "transit"
+      + seal_wrap                    = (known after apply)
+      + type                         = "transit"
+    }
+
+  # vault_policy.auditor will be updated in-place
+  ~ resource "vault_policy" "auditor" {
+        id     = "securepay-auditor"
+        name   = "securepay-auditor"
+      + policy = <<-EOT
+            # may only ask for a short-lived read-only database user
+            path "database/creds/securepay-readonly" {
+              capabilities = ["read"]
+            }
+        EOT
+    }
+
+  # vault_transit_secret_backend_key.app will be created
+  + resource "vault_transit_secret_backend_key" "app" {
+      + allow_plaintext_backup = false
+      + auto_rotate_period     = 2592000
+      + backend                = "transit"
+      + convergent_encryption  = false
+      + deletion_allowed       = true
+      + derived                = false
+      + exportable             = false
+      + id                     = (known after apply)
+      + key_size               = 0
+      + keys                   = (known after apply)
+      + latest_version         = (known after apply)
+      + min_available_version  = (known after apply)
+      + min_decryption_version = 1
+      + min_encryption_version = 0
+      + name                   = "securepay"
+      + supports_decryption    = (known after apply)
+      + supports_derivation    = (known after apply)
+      + supports_encryption    = (known after apply)
+      + supports_signing       = (known after apply)
+      + type                   = "aes256-gcm96"
+    }
+
+Plan: 8 to add, 1 to change, 0 to destroy.
+$ terraform -chdir=iac apply -input=false tfplan
+vault_audit.stdout: Creating...
+vault_mount.transit: Creating...
+vault_mount.database: Creating...
+vault_policy.auditor: Modifying... [id=securepay-auditor]
+vault_mount.kv: Creating...
+vault_audit.stdout: Creation complete after 0s [id=file]
+vault_policy.auditor: Modifications complete after 0s [id=securepay-auditor]
+vault_mount.kv: Creation complete after 0s [id=securepay]
+vault_kv_secret_v2.app: Creating...
+vault_kv_secret_v2.app: Creation complete after 0s [id=securepay/data/app]
+vault_mount.transit: Creation complete after 0s [id=transit]
+vault_mount.database: Creation complete after 0s [id=database]
+vault_transit_secret_backend_key.app: Creating...
+vault_transit_secret_backend_key.app: Creation complete after 0s [id=transit/keys/securepay]
+vault_database_secret_backend_connection.postgres: Creating...
+vault_database_secret_backend_connection.postgres: Creation complete after 0s [id=database/config/securepay]
+vault_database_secret_backend_role.readonly: Creating...
+vault_database_secret_backend_role.readonly: Creation complete after 0s [id=database/roles/securepay-readonly]
+
+Apply complete! Resources: 8 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+namespaces = [
+  "monitoring",
+  "securepay",
+]
+tls_certificates = {
+  "kafka" = "valid until 2027-04-01T20:00:32.344293688+05:00"
+  "postgres" = "valid until 2027-04-01T20:00:32.345107703+05:00"
+  "redis" = "valid until 2027-04-01T20:00:32.345581019+05:00"
+}
+vault_paths = {
+  "dynamic_db_user" = "database/creds/securepay-readonly"
+  "encryption_key" = "transit/keys/securepay"
+  "static_secrets" = "securepay/app"
+}
+
+=== What Terraform created ===
+$ kubectl get namespace securepay monitoring --show-labels
+NAME         STATUS   AGE    LABELS
+securepay    Active   6h4m   kubernetes.io/metadata.name=securepay,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+monitoring   Active   6h4m   kubernetes.io/metadata.name=monitoring,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+$ kubectl -n securepay get secrets,configmaps
+NAME                                     TYPE                 DATA   AGE
+secret/kafka-tls                         Opaque               4      6h3m
+secret/postgres-tls                      Opaque               4      6h3m
+secret/redis-tls                         Opaque               4      6h3m
+secret/securepay-secrets                 Opaque               3      6h4m
+secret/sh.helm.release.v1.securepay.v1   helm.sh/release.v1   1      5h54m
+
+NAME                         DATA   AGE
+configmap/kafka-config       2      5h54m
+configmap/keycloak-realm     1      5h54m
+configmap/kube-root-ca.crt   1      6h4m
+configmap/securepay-ca       1      6h3m
+
+Done: iac  (output saved in reports/p3/iac.txt)

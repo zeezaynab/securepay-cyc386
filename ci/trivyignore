@@ -1,0 +1,4 @@
+# Accepted risk: Keycloak's dev mode rebuilds itself at start, so its root filesystem
+# must stay writable. Our own images are read-only (enforced by Kyverno).
+AVD-KSV-0014
+KSV-0014

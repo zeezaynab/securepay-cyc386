@@ -1,0 +1,8 @@
+
+=== TLS from the transfer-service to every data store, checked against our CA ===
+PASS  redis     TLSv1.3  TLS_AES_256_GCM_SHA384  certificate verified
+PASS  kafka     TLSv1.3  TLS_AES_256_GCM_SHA384  certificate verified
+PASS  postgres  TLSv1.3  TLS_AES_256_GCM_SHA384  certificate verified
+PASS  redis     plaintext refused (ConnectionError)
+
+Done: test-tls  (output saved in reports/p3/test-tls.txt)

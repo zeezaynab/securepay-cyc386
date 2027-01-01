@@ -1,0 +1,27 @@
+# No secrets here. They come from Vault through Terraform (iac/) as the
+# Kubernetes secrets securepay-secrets and <name>-tls.
+secretName: securepay-secrets
+
+# containerd handler behind the RuntimeClass (runsc = gVisor, where installed)
+runtimeHandler: runc
+
+transferService:
+  image: securepay/transfer-service:1.0.0
+  replicas: 1
+  rendererMode: safe      # "vuln" is blocked in the cluster by Kyverno
+auditConsumer:
+  image: securepay/audit-consumer:1.0.0
+postgres:
+  image: postgres:16-alpine
+  user: securepay
+  storage: 1Gi
+redis:
+  image: redis:7-alpine
+kafka:
+  image: apache/kafka:3.8.1
+  # TLS 1.3 for clients. Set to false only as a fallback (plaintext).
+  tls: true
+keycloak:
+  image: quay.io/keycloak/keycloak:26.0
+  # filled by: --set-file keycloak.realm=docker/keycloak/securepay-realm.json
+  realm: "{}"

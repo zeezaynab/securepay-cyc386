@@ -1,0 +1,23 @@
+# A pod that obeys every policy but is not part of the app: like an attacker's foothold.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intruder
+  namespace: securepay
+  labels: { app: intruder }
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: c
+      image: redis:7-alpine
+      command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: { drop: ["ALL"] }
+      resources: { limits: { cpu: 100m, memory: 32Mi } }

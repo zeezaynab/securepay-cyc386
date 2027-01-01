@@ -1,0 +1,134 @@
+# Kyverno Policy-as-Code for the securepay namespace. Pod Security "restricted" is
+# already enforced by the namespace label (iac/); these add what it does not cover.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/description: Images must have a fixed tag (CIS Docker 4.x, supply chain).
+spec:
+  background: true
+  rules:
+    - name: require-fixed-tag
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [securepay]
+      validate:
+        failureAction: Enforce
+        message: "Image must use a fixed tag, not ':latest' or no tag."
+        foreach:
+          - list: "request.object.spec.[initContainers, containers][]"
+            pattern:
+              image: "*:* & !*:latest"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-resource-limits
+  annotations:
+    policies.kyverno.io/description: CPU and memory limits stop one pod from starving the node (DoS).
+spec:
+  background: true
+  rules:
+    - name: cpu-and-memory-limits
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [securepay]
+      validate:
+        failureAction: Enforce
+        message: "CPU and memory limits are required."
+        foreach:
+          - list: "request.object.spec.[initContainers, containers][]"
+            pattern:
+              resources:
+                limits:
+                  memory: "?*"
+                  cpu: "?*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-image-sources
+  annotations:
+    policies.kyverno.io/description: Only images on the project's allow-list may run.
+spec:
+  background: true
+  rules:
+    - name: allow-listed-images
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [securepay]
+      validate:
+        failureAction: Enforce
+        message: "Image is not on the SecurePay allow-list."
+        foreach:
+          - list: "request.object.spec.[initContainers, containers][]"
+            pattern:
+              image: "securepay/* | postgres:* | redis:* | apache/kafka:* | quay.io/keycloak/keycloak:*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-read-only-rootfs
+  annotations:
+    policies.kyverno.io/description: Our own images must run with a read-only root filesystem (CIS Docker 5.x).
+spec:
+  background: true
+  rules:
+    - name: read-only-rootfs
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [securepay]
+      validate:
+        failureAction: Enforce
+        message: "SecurePay images must set readOnlyRootFilesystem: true."
+        foreach:
+          - list: "request.object.spec.[initContainers, containers][]"
+            preconditions:
+              all:
+                - key: "{{ element.image }}"
+                  operator: Equals
+                  value: "securepay/*"
+            pattern:
+              securityContext:
+                readOnlyRootFilesystem: true
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: block-vulnerable-renderer
+  annotations:
+    policies.kyverno.io/description: >-
+      P1's receipt-renderer ships a deliberately vulnerable build (CWE-121, CWE-134).
+      It may never be switched on in the cluster.
+spec:
+  background: true
+  rules:
+    - name: renderer-must-be-safe
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [securepay]
+      validate:
+        failureAction: Enforce
+        message: "RENDERER_MODE=vuln is not allowed in the cluster."
+        foreach:
+          - list: "request.object.spec.[initContainers, containers][].env[]"
+            deny:
+              conditions:
+                all:
+                  - key: "{{ element.name }}"
+                    operator: Equals
+                    value: RENDERER_MODE
+                  - key: "{{ element.value || '' }}"
+                    operator: NotEquals
+                    value: safe

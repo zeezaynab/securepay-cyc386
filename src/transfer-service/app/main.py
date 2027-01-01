@@ -209,7 +209,8 @@ def create_app(settings: Settings | None = None, redis_client=None, verifier=Non
             # lock both rows in a fixed order -> no deadlock, no double spend
             locked = {a.id: a for a in db.scalars(
                 select(Account).where(Account.id.in_(sorted([src.id, to_id])))
-                .order_by(Account.id).with_for_update())}
+                .order_by(Account.id).with_for_update()
+                .execution_options(populate_existing=True))}
             if to_id not in locked:
                 raise HTTPException(404, "destination account not found")
             s_acct, d_acct = locked[src.id], locked[to_id]
